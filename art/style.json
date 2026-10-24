@@ -1,5 +1,5 @@
 {
-  "_note": "Locked 2026-10-23 from Direction A 'Classic studio black', reference ../artwork/concepts/direction-1.jpg (replaces Direction C). Hex values were sampled from that render and are starting points for Blender materials; match the reference by eye. Only the look comes from the reference: controls, labels and positions come from layout.json. Changing any value needs the user's approval (log in docs/DECISIONS.md).",
+  "_note": "Locked 2026-10-23 from Direction A 'Classic studio black', reference ../artwork/concepts/direction-1.jpg (replaces Direction C). Hex values were sampled from that render and are starting points for Blender materials; match the reference by eye. Only the look comes from the reference: controls, labels and positions come from layout.json. 2026-10-24: buttons changed to soft black, knob_alt added (user). Changing any value needs the user's approval (log in docs/DECISIONS.md).",
   "reference": "../artwork/concepts/direction-1.jpg",
   "panel": {
     "material": "satin black painted aluminium",
@@ -18,16 +18,20 @@
     "cap_color": "#DCDCD8",
     "indicator": "white line on the skirt from centre to edge",
     "scale": "printed 0–10 numbers around each knob from 7 o'clock to 5 o'clock (part of the panel render)",
-    "sizes": { "standard": "every knob except Filter Cutoff", "large": "Filter Cutoff only" }
+    "sizes": {
+      "standard": "every knob except Master Tune and Volume (60 x 60 @1x frame)",
+      "alt": "Master Tune and Volume: same shape, lighter skirt"
+    }
   },
   "button": {
-    "cap": "square cream-coloured push cap with a thin dark gap around it; no text",
-    "cap_color": "#EBE1CC",
-    "led": "separate small round red LED centred above the cap",
+    "cap": "square soft-black (charcoal) cap with a slightly darker inset square, thin dark gap around it; no text",
+    "cap_color": "#2E2D2B",
+    "led": "small round red LED near the top of the cap",
     "led_on_color": "#FF3B2F",
     "led_on_glow": "soft red bloom around the LED",
+    "led_dim_color": "#9A1E18",
     "led_off_color": "#4E060A",
-    "states": "off and on differ only by the LED; the pressed states shift and darken the cap slightly"
+    "states": "off / dim / on differ only by the LED (dim = Filter Keyboard Half); the pressed states shift and darken the cap slightly"
   },
   "display": {
     "type": "3-digit amber 7-segment LED readout in a small dark recessed window, top centre, with the word PRESET printed above it",
@@ -39,5 +43,11 @@
     "color": "#F2F2EE",
     "accent": "#F0A93B"
   },
-  "lighting": "soft studio key from the top left, gentle contact shadows under knobs and buttons"
+  "lighting": "soft studio key from the top left, gentle contact shadows under knobs and buttons",
+  "knob_alt": {
+    "body": "light grey knurled skirt, same shape as the standard knob",
+    "body_color": "#CFCFCB",
+    "cap": "same brushed aluminium cap",
+    "indicator": "black line from centre to edge"
+  }
 }
