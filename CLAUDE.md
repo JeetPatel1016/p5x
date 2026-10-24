@@ -36,7 +36,7 @@ The author and vendor is **Jeet Patel**. It must show up everywhere a host or th
   - `artwork\concepts\`: concept images and prompts (reference only, not part of the repo).
 - **Fetched by CMake (`FetchContent`):** JUCE 8.0.15, Catch2 v3.16.0 and the Steinberg ASIO SDK (see DECISIONS.md). Change a pinned version only with the user's approval and a DECISIONS.md line.
 - **Font:** already in `Resources/fonts/KodeMono/`.
-- **Not installed yet:** Blender 4.2 LTS (needed at milestone 5) and a DAW for manual testing (ask the user which one when milestone 1 is ready to test).
+- **Blender 5.2 LTS** is installed (`C:/Program Files/Blender Foundation/Blender 5.2/blender.exe`) for the milestone 5 art pipeline. **Not installed yet:** a DAW for manual testing.
 - **CI:** there's no GitHub remote yet. Until the user creates one, run the build, tests and pluginval locally and report the results; write the GitHub Actions workflow anyway so it's ready.
 - **Commits:** commit on the milestone branch as you go (see 12-conventions.md). Never push unless the user asks.
 
@@ -98,7 +98,7 @@ Details and acceptance criteria: `docs/11-testing.md`.
 2. **Core voice:** oscillators, mixer, CEM3320 filter, both envelopes, output stage, 2x oversampling. Debug: Voices panel, CPU meter.
 3. **Modulation:** Poly-Mod, Wheel-Mod, LFO, sync, Osc B Lo Freq. Debug: scope.
 4. **Extras + character:** velocity, aftertouch, unison, glide, Vintage, filter nonlinearity tuning, HQ 4x mode, CPU profiling.
-5. **UI:** (a) art pipeline: `layout.json`, Blender scripts, rendered @1x/@2x assets in the locked Direction C style (`art/style.json`); (b) the full panel built from those assets, resizable, MIDI Learn visuals.
+5. **UI:** (a) art pipeline: `layout.json`, Blender scripts, rendered @1x/@2x assets in the locked Direction A style (`art/style.json`, reference `direction-1.jpg`); (b) the full panel built from those assets, resizable, MIDI Learn visuals.
 6. **Presets:** save/load, prev/next, 40 original factory patches, Dump state.
 7. **Optional:** SSM2040-style filter + envelope mode (Rev 1/2).
 

@@ -25,8 +25,8 @@ Every control's position lives in one file, used by **both** the Blender panel s
 }
 ```
 - `x`, `y` = control centre in base (1× @ 100 %) pixels.
-- CMake copies `layout.json` into BinaryData; the editor reads it at construction. A unit test checks every parameter in 01-parameters.md (except `bend_range`) appears exactly once in `controls`, and no unknown IDs appear. (Choice params drawn as button groups: OPEN_QUESTIONS #32.)
-- Starting positions come from the Main panel artboard, which isn't in the repo (see OPEN_QUESTIONS #14): ask the user for a starting `layout.json` before milestone 5a. After that, adjust positions in `layout.json` only.
+- CMake copies `layout.json` into BinaryData; the editor reads it at construction. A unit test checks every parameter in 01-parameters.md (except `bend_range`) appears exactly once in `controls`, and no unknown IDs appear. Choice parameters drawn as buttons get one control per option, with ids `<param>#<option>` (`lfo_shape#saw`, `lfo_shape#triangle`, `lfo_shape#square`, `flt_kbd#half`, `flt_kbd#full`); the test checks every option has exactly one.
+- Starting positions were generated from the section rows in 08-ui.md § Layout and approved by the user from a flat preview render (`art/scripts/preview_layout.py`). Adjust positions in `layout.json` only.
 
 ## Asset list
 | Asset | Frames / states | @1x size | @2x size | File |
@@ -34,7 +34,7 @@ Every control's position lives in one file, used by **both** the Blender panel s
 | Panel background (incl. wood cheeks, printed labels, section lines, knob scales, display window) | 1 | 1440 × 600 | 2880 × 1200 | `panel.png` (opaque) |
 | Knob, standard | 128 frames, −135° → +135° | 60 × 60 per frame | 120 × 120 | `knob.png` (vertical strip, transparent) |
 | Knob, large (Filter Cutoff only) | 128 frames, −135° → +135° | 76 × 76 per frame | 152 × 152 | `knob_large.png` |
-| Button (square, whole cap backlit, no text) | 4: off, on, off-pressed, on-pressed | 34 × 24 | 68 × 48 | `button.png` (vertical strip, transparent) |
+| Button (square cream cap with a separate red LED above it, no text) | 4: off, on, off-pressed, on-pressed (on = LED lit) | 34 × 38 | 68 × 76 | `button.png` (vertical strip, transparent; the control centre in layout.json is the cap centre) |
 | Pitch wheel | 65 frames, full down → full up | 26 × 70 | 52 × 140 | `wheel_pitch.png` |
 | Mod wheel | 65 frames, 0 → max | 26 × 70 | 52 × 140 | `wheel_mod.png` |
 | White key | 2: up, down | 33 × 100 | 66 × 200 | `key_white.png` (61 keys = 36 white keys × 33 px = 1188 px) |
@@ -44,7 +44,7 @@ Every control's position lives in one file, used by **both** the Blender panel s
 Output folder: `Resources/ui/1x/` and `Resources/ui/2x/`. Rendered PNGs are **committed** (CI doesn't run Blender). Budget: all UI assets together < 25 MB.
 
 ## Blender setup
-- Blender 4.2 LTS, run headless: `blender -b -P art/scripts/render_all.py -- --scale 2 --out Resources/ui/2x`.
+- Blender 5.2 LTS, run headless: `blender -b -P art/scripts/render_all.py -- --scale 2 --out Resources/ui/2x`.
 - Scripts: `render_panel.py`, `render_knob.py`, `render_button.py`, `render_wheels.py`, `render_keys.py`, `render_all.py`, shared `style.py` (materials, lights, camera). All geometry and materials are built by code; no hand-edited `.blend` files committed (a generated `.blend` may be saved for preview but isn't a source).
 - **Camera:** orthographic, straight top-down, so knob frames composite exactly onto the panel. Same camera settings for every asset; ortho scale derived from pixel size.
 - **Lighting (identical for all assets):** one large soft area light from the top-left at 45°, plus a dim fill from the right, plus a subtle environment (CC0 studio HDRI). Consistent lighting is what makes separate renders look like one object.
@@ -53,7 +53,9 @@ Output folder: `Resources/ui/1x/` and `Resources/ui/2x/`. Rendered PNGs are **co
 - **Printed text:** labels, section titles and scale ticks are generated as Blender text objects in Kode Mono (uppercase, from `Resources/fonts/KodeMono/`) from `layout.json`, so they're part of the panel render (silk-screen look, slight ink texture).
 
 ## Style (locked)
-The look is **Direction C**, reference image `../artwork/concepts/direction-3.jpg`. `art/style.json` holds the materials, colours and details taken from it: graphite bead-blasted anodized panel, light oak cheeks, machined aluminium knobs (one large knob for Filter Cutoff), square buttons whose whole cap glows warm amber, a 3-digit 7-segment preset readout, light-grey uppercase Kode Mono lettering, rounded section outlines with titles on the top edge.
+The look is **Direction A "classic studio black"**, reference image `../artwork/concepts/direction-1.jpg` (chosen 2026-10-23, replacing Direction C). `art/style.json` holds the materials, colours and details taken from it: satin black painted panel, dark walnut cheeks, black knurled knobs with brushed aluminium caps and printed 0–10 scales (one large knob for Filter Cutoff), cream square buttons each with a small red LED above, a 3-digit amber 7-segment preset readout, white uppercase Kode Mono lettering, rounded section outlines with titles on the top edge.
+
+**Trade dress caution (recorded at the user's choice):** this look is close to the original hardware's. Materials alone are allowed (§ Rules), and the panel graphics, lettering and layout stay our own. Revisit before any paid release.
 
 - Match the reference by eye; the sampled hex values are starting points.
 - **Only the look comes from the reference, not its controls.** The image model invented its own knob and button labels and layout; ignore them. Controls, labels and positions come from `layout.json` (01-parameters.md + the Main panel artboard).
