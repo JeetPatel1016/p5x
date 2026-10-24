@@ -1,566 +1,2027 @@
 {
-  "_note": "Single source of truth for control positions (13-art-pipeline.md). x, y = control centre in base pixels (buttons: cap centre); areas and sections are top-left + size. Choice params drawn as buttons use <param>#<option> ids.",
-  "base": {
-    "w": 1440,
-    "h": 600
+ "_note": "Single source of truth for the panel (13-art-pipeline.md). Base pixels = the 1x panel image (cheeks included). Controls: x, y = centre, w, h = image size. Areas, sections, texts, icons: top-left + size. Texts, icons, lines, section outlines and knob scales are printed on the panel render (Monda; the wordmark and subtitle in Kode Mono). Designed in the Figma file P5X Panel Layout.",
+ "version": 2,
+ "base": {
+  "w": 2034,
+  "h": 1021
+ },
+ "controls": [
+  {
+   "id": "pm_filt_env",
+   "type": "knob",
+   "label": "FILT ENV",
+   "x": 121,
+   "y": 154,
+   "w": 60,
+   "h": 60
   },
-  "controls": [
-    {
-      "id": "pm_filt_env",
-      "type": "knob",
-      "label": "FILT ENV",
-      "x": 102,
-      "y": 122
-    },
-    {
-      "id": "pm_osc_b",
-      "type": "knob",
-      "label": "OSC B",
-      "x": 188,
-      "y": 122
-    },
-    {
-      "id": "pm_dest_freq_a",
-      "type": "button",
-      "label": "FREQ A",
-      "x": 81,
-      "y": 218
-    },
-    {
-      "id": "pm_dest_pw_a",
-      "type": "button",
-      "label": "PW A",
-      "x": 145,
-      "y": 218
-    },
-    {
-      "id": "pm_dest_filter",
-      "type": "button",
-      "label": "FILTER",
-      "x": 209,
-      "y": 218
-    },
-    {
-      "id": "lfo_rate",
-      "type": "knob",
-      "label": "FREQUENCY",
-      "x": 369,
-      "y": 122
-    },
-    {
-      "id": "lfo_shape#saw",
-      "type": "button",
-      "label": "SAW",
-      "x": 305,
-      "y": 218
-    },
-    {
-      "id": "lfo_shape#triangle",
-      "type": "button",
-      "label": "TRI",
-      "x": 369,
-      "y": 218
-    },
-    {
-      "id": "lfo_shape#square",
-      "type": "button",
-      "label": "SQUARE",
-      "x": 433,
-      "y": 218
-    },
-    {
-      "id": "wm_mix",
-      "type": "knob",
-      "label": "LFO / NOISE",
-      "x": 657,
-      "y": 122
-    },
-    {
-      "id": "wm_dest_freq_a",
-      "type": "button",
-      "label": "FREQ A",
-      "x": 529,
-      "y": 218
-    },
-    {
-      "id": "wm_dest_freq_b",
-      "type": "button",
-      "label": "FREQ B",
-      "x": 593,
-      "y": 218
-    },
-    {
-      "id": "wm_dest_pw_a",
-      "type": "button",
-      "label": "PW A",
-      "x": 657,
-      "y": 218
-    },
-    {
-      "id": "wm_dest_pw_b",
-      "type": "button",
-      "label": "PW B",
-      "x": 721,
-      "y": 218
-    },
-    {
-      "id": "wm_dest_filter",
-      "type": "button",
-      "label": "FILTER",
-      "x": 785,
-      "y": 218
-    },
-    {
-      "id": "osc_a_freq",
-      "type": "knob",
-      "label": "FREQUENCY",
-      "x": 902,
-      "y": 122
-    },
-    {
-      "id": "osc_a_pw",
-      "type": "knob",
-      "label": "PULSE WIDTH",
-      "x": 988,
-      "y": 122
-    },
-    {
-      "id": "osc_a_saw",
-      "type": "button",
-      "label": "SAW",
-      "x": 881,
-      "y": 218
-    },
-    {
-      "id": "osc_a_pulse",
-      "type": "button",
-      "label": "PULSE",
-      "x": 945,
-      "y": 218
-    },
-    {
-      "id": "osc_a_sync",
-      "type": "button",
-      "label": "SYNC",
-      "x": 1009,
-      "y": 218
-    },
-    {
-      "id": "osc_b_freq",
-      "type": "knob",
-      "label": "FREQUENCY",
-      "x": 1147,
-      "y": 122
-    },
-    {
-      "id": "osc_b_fine",
-      "type": "knob",
-      "label": "FINE",
-      "x": 1233,
-      "y": 122
-    },
-    {
-      "id": "osc_b_pw",
-      "type": "knob",
-      "label": "PULSE WIDTH",
-      "x": 1319,
-      "y": 122
-    },
-    {
-      "id": "osc_b_saw",
-      "type": "button",
-      "label": "SAW",
-      "x": 1105,
-      "y": 218
-    },
-    {
-      "id": "osc_b_tri",
-      "type": "button",
-      "label": "TRI",
-      "x": 1169,
-      "y": 218
-    },
-    {
-      "id": "osc_b_pulse",
-      "type": "button",
-      "label": "PULSE",
-      "x": 1233,
-      "y": 218
-    },
-    {
-      "id": "osc_b_lofreq",
-      "type": "button",
-      "label": "LO FREQ",
-      "x": 1297,
-      "y": 218
-    },
-    {
-      "id": "osc_b_kbd",
-      "type": "button",
-      "label": "KBD",
-      "x": 1361,
-      "y": 218
-    },
-    {
-      "id": "mix_osc_a",
-      "type": "knob",
-      "label": "OSC A",
-      "x": 86,
-      "y": 334
-    },
-    {
-      "id": "mix_osc_b",
-      "type": "knob",
-      "label": "OSC B",
-      "x": 172,
-      "y": 334
-    },
-    {
-      "id": "mix_noise",
-      "type": "knob",
-      "label": "NOISE",
-      "x": 129,
-      "y": 426
-    },
-    {
-      "id": "flt_cutoff",
-      "type": "knob_large",
-      "label": "CUTOFF",
-      "x": 284,
-      "y": 334
-    },
-    {
-      "id": "flt_res",
-      "type": "knob",
-      "label": "RESONANCE",
-      "x": 376,
-      "y": 334
-    },
-    {
-      "id": "flt_env_amt",
-      "type": "knob",
-      "label": "ENV AMT",
-      "x": 462,
-      "y": 334
-    },
-    {
-      "id": "flt_kbd#half",
-      "type": "button",
-      "label": "KBD 1/2",
-      "x": 334,
-      "y": 430
-    },
-    {
-      "id": "flt_kbd#full",
-      "type": "button",
-      "label": "KBD FULL",
-      "x": 406,
-      "y": 430
-    },
-    {
-      "id": "fenv_attack",
-      "type": "knob",
-      "label": "ATTACK",
-      "x": 568,
-      "y": 334
-    },
-    {
-      "id": "fenv_decay",
-      "type": "knob",
-      "label": "DECAY",
-      "x": 654,
-      "y": 334
-    },
-    {
-      "id": "fenv_sustain",
-      "type": "knob",
-      "label": "SUSTAIN",
-      "x": 568,
-      "y": 426
-    },
-    {
-      "id": "fenv_release",
-      "type": "knob",
-      "label": "RELEASE",
-      "x": 654,
-      "y": 426
-    },
-    {
-      "id": "aenv_attack",
-      "type": "knob",
-      "label": "ATTACK",
-      "x": 760,
-      "y": 334
-    },
-    {
-      "id": "aenv_decay",
-      "type": "knob",
-      "label": "DECAY",
-      "x": 846,
-      "y": 334
-    },
-    {
-      "id": "aenv_sustain",
-      "type": "knob",
-      "label": "SUSTAIN",
-      "x": 760,
-      "y": 426
-    },
-    {
-      "id": "aenv_release",
-      "type": "knob",
-      "label": "RELEASE",
-      "x": 846,
-      "y": 426
-    },
-    {
-      "id": "perf_glide",
-      "type": "knob",
-      "label": "GLIDE",
-      "x": 1014,
-      "y": 334
-    },
-    {
-      "id": "perf_vintage",
-      "type": "knob",
-      "label": "VINTAGE",
-      "x": 1100,
-      "y": 334
-    },
-    {
-      "id": "perf_unison",
-      "type": "button",
-      "label": "UNISON",
-      "x": 946,
-      "y": 430
-    },
-    {
-      "id": "perf_voices",
-      "type": "cycle",
-      "label": "VOICES",
-      "x": 1020,
-      "y": 430
-    },
-    {
-      "id": "perf_velocity",
-      "type": "button",
-      "label": "VELOCITY",
-      "x": 1094,
-      "y": 430
-    },
-    {
-      "id": "perf_aftertouch",
-      "type": "button",
-      "label": "AFTERTOUCH",
-      "x": 1168,
-      "y": 430
-    },
-    {
-      "id": "master_tune",
-      "type": "knob",
-      "label": "TUNE",
-      "x": 1268,
-      "y": 334
-    },
-    {
-      "id": "master_volume",
-      "type": "knob",
-      "label": "VOLUME",
-      "x": 1354,
-      "y": 334
-    }
-  ],
-  "areas": [
-    {
-      "id": "cheek_left",
-      "x": 0,
-      "y": 0,
-      "w": 28,
-      "h": 600
-    },
-    {
-      "id": "cheek_right",
-      "x": 1412,
-      "y": 0,
-      "w": 28,
-      "h": 600
-    },
-    {
-      "id": "wordmark",
-      "x": 44,
-      "y": 12,
-      "w": 96,
-      "h": 36
-    },
-    {
-      "id": "subtitle",
-      "x": 148,
-      "y": 24,
-      "w": 380,
-      "h": 14
-    },
-    {
-      "id": "preset_prev",
-      "x": 603,
-      "y": 8,
-      "w": 34,
-      "h": 38
-    },
-    {
-      "id": "preset_display",
-      "x": 656,
-      "y": 6,
-      "w": 128,
-      "h": 36
-    },
-    {
-      "id": "preset_name",
-      "x": 640,
-      "y": 44,
-      "w": 160,
-      "h": 14
-    },
-    {
-      "id": "preset_next",
-      "x": 803,
-      "y": 8,
-      "w": 34,
-      "h": 38
-    },
-    {
-      "id": "preset_save",
-      "x": 853,
-      "y": 8,
-      "w": 34,
-      "h": 38
-    },
-    {
-      "id": "midi_led",
-      "x": 1176,
-      "y": 26,
-      "w": 8,
-      "h": 8
-    },
-    {
-      "id": "cpu",
-      "x": 1192,
-      "y": 22,
-      "w": 72,
-      "h": 16
-    },
-    {
-      "id": "debug",
-      "x": 1283,
-      "y": 8,
-      "w": 34,
-      "h": 38
-    },
-    {
-      "id": "settings",
-      "x": 1352,
-      "y": 14,
-      "w": 32,
-      "h": 32
-    },
-    {
-      "id": "wheel_pitch",
-      "x": 62,
-      "y": 504,
-      "w": 26,
-      "h": 70
-    },
-    {
-      "id": "wheel_mod",
-      "x": 120,
-      "y": 504,
-      "w": 26,
-      "h": 70
-    },
-    {
-      "id": "keyboard",
-      "x": 216,
-      "y": 490,
-      "w": 1188,
-      "h": 100
-    }
-  ],
-  "sections": [
-    {
-      "title": "POLY-MOD",
-      "x": 36,
-      "y": 62,
-      "w": 218,
-      "h": 208
-    },
-    {
-      "title": "LFO",
-      "x": 260,
-      "y": 62,
-      "w": 218,
-      "h": 208
-    },
-    {
-      "title": "WHEEL-MOD",
-      "x": 484,
-      "y": 62,
-      "w": 346,
-      "h": 208
-    },
-    {
-      "title": "OSCILLATOR A",
-      "x": 836,
-      "y": 62,
-      "w": 218,
-      "h": 208
-    },
-    {
-      "title": "OSCILLATOR B",
-      "x": 1060,
-      "y": 62,
-      "w": 346,
-      "h": 208
-    },
-    {
-      "title": "MIXER",
-      "x": 36,
-      "y": 274,
-      "w": 186,
-      "h": 208
-    },
-    {
-      "title": "FILTER",
-      "x": 228,
-      "y": 274,
-      "w": 284,
-      "h": 208
-    },
-    {
-      "title": "FILTER ENVELOPE",
-      "x": 518,
-      "y": 274,
-      "w": 186,
-      "h": 208
-    },
-    {
-      "title": "AMPLIFIER ENVELOPE",
-      "x": 710,
-      "y": 274,
-      "w": 186,
-      "h": 208
-    },
-    {
-      "title": "PERFORMANCE + EXTRAS",
-      "x": 902,
-      "y": 274,
-      "w": 310,
-      "h": 208
-    },
-    {
-      "title": "MASTER",
-      "x": 1218,
-      "y": 274,
-      "w": 186,
-      "h": 208
-    }
+  {
+   "id": "pm_osc_b",
+   "type": "knob",
+   "label": "OSC B",
+   "x": 205,
+   "y": 154,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "pm_dest_freq_a",
+   "type": "button",
+   "label": "FREQ A",
+   "x": 272,
+   "y": 161,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "pm_dest_pw_a",
+   "type": "button",
+   "label": "PW A",
+   "x": 317,
+   "y": 161,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "pm_dest_filter",
+   "type": "button",
+   "label": "FILTER",
+   "x": 362,
+   "y": 161,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "lfo_rate",
+   "type": "knob",
+   "label": "FREQUENCY",
+   "x": 205,
+   "y": 280,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "lfo_shape#saw",
+   "type": "button",
+   "label": "SAW",
+   "x": 272,
+   "y": 287,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "lfo_shape#triangle",
+   "type": "button",
+   "label": "TRIANGLE",
+   "x": 317,
+   "y": 287,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "lfo_shape#square",
+   "type": "button",
+   "label": "SQUARE",
+   "x": 362,
+   "y": 287,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "wm_mix",
+   "type": "knob",
+   "label": "SOURCE MIX",
+   "x": 121,
+   "y": 406,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "wm_dest_freq_a",
+   "type": "button",
+   "label": "FREQ A",
+   "x": 206,
+   "y": 413,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "wm_dest_freq_b",
+   "type": "button",
+   "label": "FREQ B",
+   "x": 245,
+   "y": 413,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "wm_dest_pw_a",
+   "type": "button",
+   "label": "PW A",
+   "x": 284,
+   "y": 413,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "wm_dest_pw_b",
+   "type": "button",
+   "label": "PW B",
+   "x": 323,
+   "y": 413,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "wm_dest_filter",
+   "type": "button",
+   "label": "FILTER",
+   "x": 362,
+   "y": 413,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "osc_a_freq",
+   "type": "knob",
+   "label": "FREQUENCY",
+   "x": 511,
+   "y": 154,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "osc_a_saw",
+   "type": "button",
+   "label": "SAW",
+   "x": 591,
+   "y": 161,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "osc_a_pulse",
+   "type": "button",
+   "label": "PULSE",
+   "x": 628,
+   "y": 161,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "osc_a_pw",
+   "type": "knob",
+   "label": "PULSE WIDTH",
+   "x": 706,
+   "y": 154,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "osc_a_sync",
+   "type": "button",
+   "label": "SYNC",
+   "x": 792,
+   "y": 161,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "osc_b_freq",
+   "type": "knob",
+   "label": "FREQUENCY",
+   "x": 511,
+   "y": 280,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "osc_b_fine",
+   "type": "knob",
+   "label": "FINE",
+   "x": 607,
+   "y": 280,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "osc_b_saw",
+   "type": "button",
+   "label": "SAW",
+   "x": 683,
+   "y": 287,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "osc_b_tri",
+   "type": "button",
+   "label": "TRIANGLE",
+   "x": 720,
+   "y": 287,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "osc_b_pulse",
+   "type": "button",
+   "label": "PULSE",
+   "x": 757,
+   "y": 287,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "osc_b_pw",
+   "type": "knob",
+   "label": "PULSE WIDTH",
+   "x": 840,
+   "y": 280,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "osc_b_lofreq",
+   "type": "button",
+   "label": "LO FREQ",
+   "x": 912,
+   "y": 287,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "osc_b_kbd",
+   "type": "button",
+   "label": "KEYBOARD",
+   "x": 960,
+   "y": 287,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "mix_osc_a",
+   "type": "knob",
+   "label": "OSC A",
+   "x": 915,
+   "y": 154,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "mix_osc_b",
+   "type": "knob",
+   "label": "OSC B",
+   "x": 1002,
+   "y": 154,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "mix_noise",
+   "type": "knob",
+   "label": "NOISE",
+   "x": 1089,
+   "y": 154,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "flt_cutoff",
+   "type": "knob",
+   "label": "CUTOFF",
+   "x": 1246,
+   "y": 155,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "flt_res",
+   "type": "knob",
+   "label": "RESONANCE",
+   "x": 1334,
+   "y": 155,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "flt_env_amt",
+   "type": "knob",
+   "label": "ENV AMT",
+   "x": 1422,
+   "y": 155,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "flt_kbd",
+   "type": "cycle",
+   "label": "KEYBOARD",
+   "x": 1506,
+   "y": 166,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "fenv_attack",
+   "type": "knob",
+   "label": "ATTACK",
+   "x": 1239,
+   "y": 281,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "fenv_decay",
+   "type": "knob",
+   "label": "DECAY",
+   "x": 1326,
+   "y": 281,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "fenv_sustain",
+   "type": "knob",
+   "label": "SUSTAIN",
+   "x": 1413,
+   "y": 281,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "fenv_release",
+   "type": "knob",
+   "label": "RELEASE",
+   "x": 1500,
+   "y": 281,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "aenv_attack",
+   "type": "knob",
+   "label": "ATTACK",
+   "x": 1647,
+   "y": 280,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "aenv_decay",
+   "type": "knob",
+   "label": "DECAY",
+   "x": 1734,
+   "y": 280,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "aenv_sustain",
+   "type": "knob",
+   "label": "SUSTAIN",
+   "x": 1821,
+   "y": 280,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "aenv_release",
+   "type": "knob",
+   "label": "RELEASE",
+   "x": 1908,
+   "y": 280,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "perf_vintage",
+   "type": "knob",
+   "label": "VINTAGE",
+   "x": 1095,
+   "y": 280,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "perf_glide",
+   "type": "knob",
+   "label": "GLIDE RATE",
+   "x": 511,
+   "y": 406,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "perf_unison",
+   "type": "button",
+   "label": "UNISON",
+   "x": 613,
+   "y": 413,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "perf_velocity",
+   "type": "button",
+   "label": "VELOCITY",
+   "x": 684,
+   "y": 413,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "perf_aftertouch",
+   "type": "button",
+   "label": "AFTERTOUCH",
+   "x": 755,
+   "y": 413,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "perf_voices",
+   "type": "cycle",
+   "label": "VOICES",
+   "x": 826,
+   "y": 413,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "master_tune",
+   "type": "knob_alt",
+   "label": "MASTER TUNE",
+   "x": 1735,
+   "y": 154,
+   "w": 60,
+   "h": 60
+  },
+  {
+   "id": "master_volume",
+   "type": "knob_alt",
+   "label": "VOLUME",
+   "x": 1823,
+   "y": 154,
+   "w": 60,
+   "h": 60
+  }
+ ],
+ "areas": [
+  {
+   "id": "cheek_left",
+   "x": 0,
+   "y": 0,
+   "w": 43,
+   "h": 1021
+  },
+  {
+   "id": "cheek_right",
+   "x": 1991,
+   "y": 0,
+   "w": 43,
+   "h": 1021
+  },
+  {
+   "id": "wood_rail",
+   "x": 43,
+   "y": 496,
+   "w": 1948,
+   "h": 172
+  },
+  {
+   "id": "preset_prev",
+   "x": 990,
+   "y": 393,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "preset_next",
+   "x": 1200,
+   "y": 393,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "preset_save",
+   "x": 1254,
+   "y": 393,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "debug",
+   "x": 1932,
+   "y": 30,
+   "w": 25,
+   "h": 39
+  },
+  {
+   "id": "preset_display",
+   "x": 1044,
+   "y": 384,
+   "w": 126,
+   "h": 61
+  },
+  {
+   "id": "preset_name",
+   "x": 1027,
+   "y": 449,
+   "w": 160,
+   "h": 13
+  },
+  {
+   "id": "cpu",
+   "x": 1865,
+   "y": 50,
+   "w": 42,
+   "h": 13
+  },
+  {
+   "id": "midi_led",
+   "x": 1831,
+   "y": 52,
+   "w": 8,
+   "h": 8
+  },
+  {
+   "id": "settings",
+   "x": 1791,
+   "y": 46,
+   "w": 20,
+   "h": 20
+  },
+  {
+   "id": "wheel_pitch",
+   "x": 156,
+   "y": 739,
+   "w": 36,
+   "h": 189
+  },
+  {
+   "id": "wheel_mod",
+   "x": 237,
+   "y": 739,
+   "w": 36,
+   "h": 189
+  },
+  {
+   "id": "keyboard",
+   "x": 370,
+   "y": 666,
+   "w": 1620,
+   "h": 325
+  }
+ ],
+ "sections": [
+  {
+   "title": "POLY - MOD",
+   "x": 73,
+   "y": 105,
+   "w": 319,
+   "h": 112,
+   "radius": 8,
+   "stroke": 1.5
+  },
+  {
+   "title": "LFO",
+   "x": 73,
+   "y": 231,
+   "w": 319,
+   "h": 112,
+   "radius": 8,
+   "stroke": 1.5
+  },
+  {
+   "title": "WHEEL -MOD",
+   "x": 73,
+   "y": 357,
+   "w": 319,
+   "h": 112,
+   "radius": 8,
+   "stroke": 1.5
+  },
+  {
+   "title": "OSCILLATOR A",
+   "x": 456,
+   "y": 105,
+   "w": 365,
+   "h": 112,
+   "radius": 8,
+   "stroke": 1.5
+  },
+  {
+   "title": "OSCILLATOR B",
+   "x": 456,
+   "y": 231,
+   "w": 544,
+   "h": 112,
+   "radius": 8,
+   "stroke": 1.5
+  },
+  {
+   "title": "MIXER",
+   "x": 865,
+   "y": 105,
+   "w": 277,
+   "h": 112,
+   "radius": 8,
+   "stroke": 1.5
+  },
+  {
+   "title": "FILTER",
+   "x": 1186,
+   "y": 106,
+   "w": 367,
+   "h": 238,
+   "radius": 8,
+   "stroke": 1.5
+  },
+  {
+   "title": "AMPLIFIER",
+   "x": 1597,
+   "y": 231,
+   "w": 364,
+   "h": 112,
+   "radius": 8,
+   "stroke": 1.5
+  }
+ ],
+ "texts": [
+  {
+   "text": "P5X",
+   "font": "Kode Mono",
+   "style": "Bold",
+   "size": 48,
+   "x": 73,
+   "y": 30,
+   "w": 92,
+   "h": 61,
+   "align": "left",
+   "tracking": 5
+  },
+  {
+   "text": "PROGRAMMABLE POLYPHONIC\nSYNTHESIZER",
+   "font": "Kode Mono",
+   "style": "Regular",
+   "size": 14,
+   "x": 191,
+   "y": 41,
+   "w": 255,
+   "h": 36,
+   "align": "left",
+   "tracking": 5
+  },
+  {
+   "text": "OSCILLATOR A",
+   "font": "Monda",
+   "style": "SemiBold",
+   "size": 12,
+   "x": 590,
+   "y": 95.5,
+   "w": 98,
+   "h": 20,
+   "align": "left",
+   "tracking": 5
+  },
+  {
+   "text": "FREQUENCY",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 458,
+   "y": 191,
+   "w": 106,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "PULSE WIDTH",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 653,
+   "y": 191,
+   "w": 106,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "SYNC",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 775,
+   "y": 183,
+   "w": 32,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "SHAPE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 596,
+   "y": 183,
+   "w": 30.6,
+   "h": 13,
+   "align": "center",
+   "tracking": -4
+  },
+  {
+   "text": "MIXER",
+   "font": "Monda",
+   "style": "SemiBold",
+   "size": 12,
+   "x": 982,
+   "y": 95.5,
+   "w": 44,
+   "h": 20,
+   "align": "left",
+   "tracking": 5
+  },
+  {
+   "text": "OSC A",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 902,
+   "y": 189,
+   "w": 27,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "OSC B",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 989,
+   "y": 189,
+   "w": 27,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "NOISE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1075,
+   "y": 189,
+   "w": 29,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "AMPLIFIER",
+   "font": "Monda",
+   "style": "SemiBold",
+   "size": 12,
+   "x": 1741,
+   "y": 221.5,
+   "w": 76,
+   "h": 20,
+   "align": "left",
+   "tracking": 5
+  },
+  {
+   "text": "ATTACK",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1630,
+   "y": 315,
+   "w": 34,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "DECAY",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1720,
+   "y": 315,
+   "w": 29,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "SUSTAIN",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1801,
+   "y": 315,
+   "w": 40,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "RELEASE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1889,
+   "y": 315,
+   "w": 39,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "VINTAGE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1075,
+   "y": 315,
+   "w": 40,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "GLIDE RATE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 485,
+   "y": 441,
+   "w": 53,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "FILTER",
+   "font": "Monda",
+   "style": "SemiBold",
+   "size": 12,
+   "x": 1346,
+   "y": 96.5,
+   "w": 47,
+   "h": 20,
+   "align": "left",
+   "tracking": 5
+  },
+  {
+   "text": "CUTOFF",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1229,
+   "y": 190,
+   "w": 34,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "RESONANCE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1307,
+   "y": 190,
+   "w": 55,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "ENV AMT",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1403,
+   "y": 190,
+   "w": 39,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "KEYBOARD",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1482,
+   "y": 188,
+   "w": 48,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "HALF",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1479,
+   "y": 133,
+   "w": 23,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "FULL",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1511,
+   "y": 133,
+   "w": 21,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "ATTACK",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1222,
+   "y": 316,
+   "w": 34,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "DECAY",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1312,
+   "y": 316,
+   "w": 29,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "SUSTAIN",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1393,
+   "y": 316,
+   "w": 40,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "RELEASE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1481,
+   "y": 316,
+   "w": 39,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "OSCILLATOR B",
+   "font": "Monda",
+   "style": "SemiBold",
+   "size": 12,
+   "x": 679,
+   "y": 221.5,
+   "w": 98,
+   "h": 20,
+   "align": "left",
+   "tracking": 5
+  },
+  {
+   "text": "FREQUENCY",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 458,
+   "y": 317,
+   "w": 106,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "FINE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 554,
+   "y": 317,
+   "w": 106,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "PULSE WIDTH",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 787,
+   "y": 317,
+   "w": 106,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "LO FREQ",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 891,
+   "y": 309,
+   "w": 40,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "KEYBOARD",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 934,
+   "y": 309,
+   "w": 50,
+   "h": 13,
+   "align": "center",
+   "tracking": -1
+  },
+  {
+   "text": "SHAPE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 704,
+   "y": 309,
+   "w": 30.6,
+   "h": 13,
+   "align": "center",
+   "tracking": -4
+  },
+  {
+   "text": "UNISON",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 587,
+   "y": 435,
+   "w": 50,
+   "h": 13,
+   "align": "center",
+   "tracking": -1
+  },
+  {
+   "text": "VELOCITY",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 658,
+   "y": 435,
+   "w": 50,
+   "h": 13,
+   "align": "center",
+   "tracking": -1
+  },
+  {
+   "text": "AFTERTOUCH",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 727,
+   "y": 435,
+   "w": 54,
+   "h": 13,
+   "align": "center",
+   "tracking": -1
+  },
+  {
+   "text": "<",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1000,
+   "y": 435,
+   "w": 4,
+   "h": 13,
+   "align": "center",
+   "tracking": -1
+  },
+  {
+   "text": ">",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1210,
+   "y": 435,
+   "w": 4,
+   "h": 13,
+   "align": "center",
+   "tracking": -1
+  },
+  {
+   "text": "SAVE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1256,
+   "y": 435,
+   "w": 21,
+   "h": 13,
+   "align": "center",
+   "tracking": -1
+  },
+  {
+   "text": "DEBUG",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1929,
+   "y": 72,
+   "w": 29,
+   "h": 13,
+   "align": "center",
+   "tracking": -1
+  },
+  {
+   "text": "LFO",
+   "font": "Monda",
+   "style": "SemiBold",
+   "size": 12,
+   "x": 220,
+   "y": 221.5,
+   "w": 28,
+   "h": 20,
+   "align": "left",
+   "tracking": 20
+  },
+  {
+   "text": "FREQUENCY",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 179,
+   "y": 317,
+   "w": 53,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "SHAPE",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 299,
+   "y": 309,
+   "w": 34,
+   "h": 13,
+   "align": "center",
+   "tracking": -4
+  },
+  {
+   "text": "WHEEL -MOD",
+   "font": "Monda",
+   "style": "SemiBold",
+   "size": 12,
+   "x": 187,
+   "y": 347.5,
+   "w": 92,
+   "h": 20,
+   "align": "left",
+   "tracking": 11
+  },
+  {
+   "text": "SOURCE MIX",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 97,
+   "y": 443,
+   "w": 49,
+   "h": 13,
+   "align": "center",
+   "tracking": -5
+  },
+  {
+   "text": "FREQ A",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 7,
+   "x": 194,
+   "y": 381,
+   "w": 24,
+   "h": 11,
+   "align": "center",
+   "tracking": -5
+  },
+  {
+   "text": "FREQ B",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 7,
+   "x": 233,
+   "y": 381,
+   "w": 24,
+   "h": 11,
+   "align": "center",
+   "tracking": -5
+  },
+  {
+   "text": "PW A",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 7,
+   "x": 275,
+   "y": 381,
+   "w": 18,
+   "h": 11,
+   "align": "center",
+   "tracking": -5
+  },
+  {
+   "text": "PW B",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 7,
+   "x": 314,
+   "y": 381,
+   "w": 18,
+   "h": 11,
+   "align": "center",
+   "tracking": -5
+  },
+  {
+   "text": "FILTER",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 7,
+   "x": 350,
+   "y": 381,
+   "w": 24,
+   "h": 11,
+   "align": "center",
+   "tracking": -5
+  },
+  {
+   "text": "DESTINATION",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 256,
+   "y": 435,
+   "w": 56,
+   "h": 13,
+   "align": "center",
+   "tracking": -4
+  },
+  {
+   "text": "POLY - MOD",
+   "font": "Monda",
+   "style": "SemiBold",
+   "size": 12,
+   "x": 197,
+   "y": 95.5,
+   "w": 71,
+   "h": 20,
+   "align": "left",
+   "tracking": -1
+  },
+  {
+   "text": "FILT ENV",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 101,
+   "y": 191,
+   "w": 40,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "OSC B",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 192,
+   "y": 191,
+   "w": 27,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "FREQ A",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 7,
+   "x": 256,
+   "y": 129,
+   "w": 31,
+   "h": 11,
+   "align": "center",
+   "tracking": -5
+  },
+  {
+   "text": "PW A",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 7,
+   "x": 301,
+   "y": 129,
+   "w": 31,
+   "h": 11,
+   "align": "center",
+   "tracking": -5
+  },
+  {
+   "text": "FILTER",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 7,
+   "x": 346,
+   "y": 129,
+   "w": 31,
+   "h": 11,
+   "align": "center",
+   "tracking": -5
+  },
+  {
+   "text": "DESTINATION",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 288.5,
+   "y": 183,
+   "w": 56,
+   "h": 13,
+   "align": "center",
+   "tracking": -4
+  },
+  {
+   "text": "MASTER TUNE",
+   "font": "Monda",
+   "style": "Regular",
+   "size": 8,
+   "x": 1704,
+   "y": 187,
+   "w": 61,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "VOLUME",
+   "font": "Monda",
+   "style": "Regular",
+   "size": 8,
+   "x": 1804,
+   "y": 187,
+   "w": 36,
+   "h": 13,
+   "align": "center",
+   "tracking": 5
+  },
+  {
+   "text": "PITCH",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 160,
+   "y": 935,
+   "w": 27,
+   "h": 13,
+   "align": "center",
+   "tracking": 0
+  },
+  {
+   "text": "MOD",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 244,
+   "y": 935,
+   "w": 20,
+   "h": 13,
+   "align": "center",
+   "tracking": 0
+  },
+  {
+   "text": "VOICES",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 809,
+   "y": 435,
+   "w": 32,
+   "h": 13,
+   "align": "center",
+   "tracking": -1
+  },
+  {
+   "text": "MIDI",
+   "font": "Monda",
+   "style": "Medium",
+   "size": 8,
+   "x": 1824,
+   "y": 62,
+   "w": 22,
+   "h": 13,
+   "align": "left",
+   "tracking": 0
+  }
+ ],
+ "icons": [
+  {
+   "icon": "saw",
+   "x": 587,
+   "y": 129,
+   "w": 8,
+   "h": 8
+  },
+  {
+   "icon": "pulse",
+   "x": 624,
+   "y": 129,
+   "w": 8,
+   "h": 8
+  },
+  {
+   "icon": "saw",
+   "x": 679,
+   "y": 255,
+   "w": 8,
+   "h": 8
+  },
+  {
+   "icon": "triangle",
+   "x": 716,
+   "y": 255,
+   "w": 8,
+   "h": 8
+  },
+  {
+   "icon": "pulse",
+   "x": 753,
+   "y": 255,
+   "w": 8,
+   "h": 8
+  },
+  {
+   "icon": "saw",
+   "x": 268,
+   "y": 255,
+   "w": 8,
+   "h": 8
+  },
+  {
+   "icon": "triangle",
+   "x": 313,
+   "y": 255,
+   "w": 8,
+   "h": 8
+  },
+  {
+   "icon": "pulse",
+   "x": 358,
+   "y": 255,
+   "w": 8,
+   "h": 8
+  }
+ ],
+ "lines": [
+  {
+   "x1": 585,
+   "y1": 190,
+   "x2": 594.4,
+   "y2": 190,
+   "width": 1
+  },
+  {
+   "x1": 628,
+   "y1": 190,
+   "x2": 637.4,
+   "y2": 190,
+   "width": 1
+  },
+  {
+   "x1": 680,
+   "y1": 316,
+   "x2": 701,
+   "y2": 316,
+   "width": 1
+  },
+  {
+   "x1": 738,
+   "y1": 316,
+   "x2": 759,
+   "y2": 316,
+   "width": 1
+  },
+  {
+   "x1": 267,
+   "y1": 316,
+   "x2": 300,
+   "y2": 316,
+   "width": 1
+  },
+  {
+   "x1": 333,
+   "y1": 316,
+   "x2": 366,
+   "y2": 316,
+   "width": 1
+  },
+  {
+   "x1": 201,
+   "y1": 442,
+   "x2": 248,
+   "y2": 442,
+   "width": 1
+  },
+  {
+   "x1": 320,
+   "y1": 442,
+   "x2": 367,
+   "y2": 442,
+   "width": 1
+  },
+  {
+   "x1": 267,
+   "y1": 190,
+   "x2": 284.5,
+   "y2": 190,
+   "width": 1
+  },
+  {
+   "x1": 348.5,
+   "y1": 190,
+   "x2": 366.0,
+   "y2": 190,
+   "width": 1
+  },
+  {
+   "x1": 424,
+   "y1": 100,
+   "x2": 424,
+   "y2": 468,
+   "width": 2
+  }
+ ],
+ "knob_scale": {
+  "font": "Monda",
+  "style": "SemiBold",
+  "size": 8,
+  "numbers": [
+   {
+    "text": "0",
+    "dx": -21.0,
+    "dy": 22.3
+   },
+   {
+    "text": "1",
+    "dx": -28.0,
+    "dy": 10.3
+   },
+   {
+    "text": "2",
+    "dx": -29.0,
+    "dy": -3.7
+   },
+   {
+    "text": "3",
+    "dx": -24.0,
+    "dy": -16.7
+   },
+   {
+    "text": "4",
+    "dx": -13.0,
+    "dy": -25.7
+   },
+   {
+    "text": "5",
+    "dx": 0.5,
+    "dy": -29.2
+   },
+   {
+    "text": "6",
+    "dx": 14.0,
+    "dy": -25.7
+   },
+   {
+    "text": "7",
+    "dx": 25.0,
+    "dy": -16.7
+   },
+   {
+    "text": "8",
+    "dx": 30.0,
+    "dy": -3.7
+   },
+   {
+    "text": "9",
+    "dx": 29.0,
+    "dy": 10.3
+   },
+   {
+    "text": "10",
+    "dx": 22.0,
+    "dy": 22.5
+   }
   ]
+ },
+ "keys": {
+  "white": [
+   {
+    "x": 370,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 415,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 460,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 505,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 550,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 595,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 640,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 685,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 730,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 775,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 820,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 865,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 910,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 955,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1000,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1045,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1090,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1135,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1180,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1225,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1270,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1315,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1360,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1405,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1450,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1495,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1540,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1585,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1630,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1675,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1720,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1765,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1810,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1855,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1900,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   },
+   {
+    "x": 1945,
+    "y": 666,
+    "w": 42,
+    "h": 325
+   }
+  ],
+  "black": [
+   {
+    "x": 404,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 448,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 538,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 584,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 628,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 718,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 764,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 854,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 898,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 944,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1034,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1078,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1168,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1214,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1258,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1348,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1394,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1484,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1528,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1574,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1664,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1708,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1798,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1844,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   },
+   {
+    "x": 1888,
+    "y": 666,
+    "w": 23,
+    "h": 180
+   }
+  ]
+ }
 }

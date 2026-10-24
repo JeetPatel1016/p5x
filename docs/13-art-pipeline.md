@@ -9,36 +9,39 @@ The panel looks like real hardware. All shipped art is **rendered in Blender fro
 - Blender is only a tool; its GPL doesn't apply to renders.
 
 ## Single source of truth: `art/layout.json`
-Every control's position lives in one file, used by **both** the Blender panel script (to place printed labels, scales and cutouts) and the C++ UI (to place components). Nothing is positioned by hand in two places.
+Everything printed on or placed over the panel lives in one file, used by **both** the Blender panel script and the C++ UI. Nothing is positioned by hand in two places. Format (version 2, all coordinates in base pixels of the 1x panel image, cheeks included):
 ```json
 {
-  "base": { "w": 1440, "h": 600 },
-  "controls": [
-    { "id": "flt_cutoff", "type": "knob", "x": 612, "y": 318, "label": "CUTOFF" },
-    { "id": "osc_a_saw", "type": "button", "x": 980, "y": 110, "label": "SAW" }
-  ],
-  "areas": [
-    { "id": "preset_display", "x": 520, "y": 14, "w": 280, "h": 36 },
-    { "id": "keyboard", "x": 150, "y": 490, "w": 1188, "h": 100 }
-  ],
-  "sections": [ { "title": "FILTER", "x": 560, "y": 240, "w": 330, "h": 150 } ]
+  "version": 2,
+  "base": { "w": 2034, "h": 1021 },
+  "controls": [ { "id": "flt_cutoff", "type": "knob", "label": "CUTOFF", "x": 1246, "y": 155, "w": 60, "h": 60 } ],
+  "areas": [ { "id": "keyboard", "x": 370, "y": 666, "w": 1620, "h": 325 } ],
+  "sections": [ { "title": "FILTER", "x": 1186, "y": 106, "w": 367, "h": 238, "radius": 8, "stroke": 1.5 } ],
+  "texts": [ { "text": "CUTOFF", "font": "Monda", "style": "Medium", "size": 8, "x": 1229, "y": 190, "w": 34, "h": 13, "align": "center", "tracking": 5 } ],
+  "icons": [ { "icon": "saw", "x": 587, "y": 129, "w": 8, "h": 8 } ],
+  "lines": [ { "x1": 424, "y1": 100, "x2": 424, "y2": 468, "width": 2 } ],
+  "knob_scale": { "font": "Monda", "style": "SemiBold", "size": 8, "numbers": [ { "text": "0", "dx": -21, "dy": 22.3 } ] },
+  "keys": { "white": [ { "x": 370, "y": 666, "w": 42, "h": 325 } ], "black": [ { "x": 403, "y": 666, "w": 23, "h": 180 } ] }
 }
 ```
-- `x`, `y` = control centre in base (1× @ 100 %) pixels.
-- CMake copies `layout.json` into BinaryData; the editor reads it at construction. A unit test checks every parameter in 01-parameters.md (except `bend_range`) appears exactly once in `controls`, and no unknown IDs appear. Choice parameters drawn as buttons get one control per option, with ids `<param>#<option>` (`lfo_shape#saw`, `lfo_shape#triangle`, `lfo_shape#square`, `flt_kbd#half`, `flt_kbd#full`); the test checks every option has exactly one.
-- Starting positions were generated from the section rows in 08-ui.md § Layout (flat preview: `art/scripts/preview_layout.py`). The user edits the layout in the Figma file **P5X Panel Layout** (https://www.figma.com/design/ZeemhRsPLO6PgjhCiGRx2O): one 1440 × 600 frame "P5X Panel", one holder frame per control named by its id (`flt_cutoff`, `lfo_shape#saw`) containing an instance of the Knob / Knob Large / Button component and a `label` text, section frames named `section: TITLE`, area frames named by area id. Claude reads the positions back with the Figma connector and merges them with `art/scripts/apply_figma_layout.py`, which refuses missing, duplicated or renamed controls. Nothing else positions controls: Figma is the editor, `layout.json` stays the single source of truth the code and Blender read.
+- **controls:** `x`, `y` = centre of the control's image; `w`, `h` = its @1x size. Types: `knob`, `knob_alt` (the white master knobs), `button`, `cycle` (a button that steps through a Choice: `flt_kbd`, `perf_voices`).
+- **areas:** top-left + size: `cheek_left`, `cheek_right`, `wood_rail`, `keyboard`, `wheel_pitch`, `wheel_mod`, `preset_display`, `preset_name`, `preset_prev`, `preset_next`, `preset_save`, `debug`, `midi_led`, `settings`, `cpu`.
+- **Printed graphics** (silk-screened in the panel render): `texts` (Monda for everything except the P5X wordmark and subtitle in Kode Mono; `\n` breaks lines; `tracking` in % of the size), `icons` (SVGs in `art/icons/`: saw, triangle, pulse), `lines` (rule lines and the divider), section outlines (rounded rectangles, broken under the section title), and each knob's 0–10 scale (`knob_scale` offsets from the knob centre). The section outlines, rule lines and divider are generated into an SVG from this file for Blender to import.
+- **Not printed:** the CPU text, preset name, preset number and the Voices count are drawn in code (overlays, 08-ui.md).
+- CMake copies `layout.json` into BinaryData; the editor reads it at construction. A unit test checks every parameter in 01-parameters.md (except `bend_range`) appears exactly once in `controls`, and no unknown IDs appear. `lfo_shape` is drawn as three buttons with ids `lfo_shape#saw`, `lfo_shape#triangle`, `lfo_shape#square`; the test checks each option has exactly one. `flt_kbd` and `perf_voices` are one `cycle` button each.
+- **Editing:** the user designs the panel in the Figma file **P5X Panel Layout** (https://www.figma.com/design/ZeemhRsPLO6PgjhCiGRx2O): one frame "P5X Panel" (2034 × 1021, cheeks inside), one holder per control named by its id containing an instance of the Knob / Knob Alt / Button component, section frames named `section: …`, areas named by area id. Changes are brought back into `layout.json` by Claude (`art/scripts/preview_layout.py` draws `layout.json` for comparison with the Figma frame). The Figma connector on the Starter plan has a small monthly call limit, so the fallback is: the user exports the "P5X Panel" frame as SVG with "Include id attribute" and Claude reads that file.
 
 ## Asset list
 | Asset | Frames / states | @1x size | @2x size | File |
 |---|---|---|---|---|
-| Panel background (incl. wood cheeks, printed labels, section lines, knob scales, display window) | 1 | 1440 × 600 | 2880 × 1200 | `panel.png` (opaque) |
-| Knob, standard | 128 frames, −135° → +135° | 60 × 60 per frame | 120 × 120 | `knob.png` (vertical strip, transparent) |
-| Knob, large (Filter Cutoff only) | 128 frames, −135° → +135° | 76 × 76 per frame | 152 × 152 | `knob_large.png` |
-| Button (square cream cap with a separate red LED above it, no text) | 4: off, on, off-pressed, on-pressed (on = LED lit) | 34 × 38 | 68 × 76 | `button.png` (vertical strip, transparent; the control centre in layout.json is the cap centre) |
-| Pitch wheel | 65 frames, full down → full up | 26 × 70 | 52 × 140 | `wheel_pitch.png` |
-| Mod wheel | 65 frames, 0 → max | 26 × 70 | 52 × 140 | `wheel_mod.png` |
-| White key | 2: up, down | 33 × 100 | 66 × 200 | `key_white.png` (61 keys = 36 white keys × 33 px = 1188 px) |
-| Black key | 2: up, down | 20 × 62 | 40 × 124 | `key_black.png` |
+| Panel background (wood cheeks and rail, printed texts, icons, lines, section outlines, knob scales, display window, wheel wells) | 1 | 2034 × 1021 | 4068 × 2042 | `panel.png` (opaque) |
+| Knob | 128 frames, −135° → +135° | 60 × 60 per frame | 120 × 120 | `knob.png` (vertical strip, transparent) |
+| Knob, alt (white; Master Tune and Volume) | 128 frames, −135° → +135° | 60 × 60 per frame | 120 × 120 | `knob_alt.png` |
+| Button (cap with a red LED, no text) | 6: off, on, dim, off-pressed, on-pressed, dim-pressed (dim = half-lit LED, used by `flt_kbd` Half) | 25 × 39 | 50 × 78 | `button.png` (vertical strip, transparent) |
+| Pitch wheel | 65 frames, full down → full up | 36 × 189 | 72 × 378 | `wheel_pitch.png` |
+| Mod wheel | 65 frames, 0 → max | 36 × 189 | 72 × 378 | `wheel_mod.png` |
+| White key | 2: up, down | 42 × 325 (45 px pitch) | 84 × 650 | `key_white.png` (61 keys = 36 white keys, 1620 px) |
+| Black key | 2: up, down | 23 × 180 | 46 × 360 | `key_black.png` |
 | Debug / Settings windows | – | – | – | stay code-drawn (flat), no art |
 
 Output folder: `Resources/ui/1x/` and `Resources/ui/2x/`. Rendered PNGs are **committed** (CI doesn't run Blender). Budget: all UI assets together < 25 MB.
@@ -50,7 +53,7 @@ Output folder: `Resources/ui/1x/` and `Resources/ui/2x/`. Rendered PNGs are **co
 - **Lighting (identical for all assets):** one large soft area light from the top-left at 45°, plus a dim fill from the right, plus a subtle environment (CC0 studio HDRI). Consistent lighting is what makes separate renders look like one object.
 - **Shadows:** knobs, buttons and wheels render on a transparent background with their contact shadow included (shadow catcher). The panel renders without them.
 - **Render:** Cycles, fixed seed, 256 samples + denoiser, 16-bit PNG then quantized to 8-bit with dithering. Colour management: AgX, same look for all.
-- **Printed text:** labels, section titles and scale numbers are generated as Blender text objects in **Monda** (uppercase, from `Resources/fonts/Monda/`), and the P5X wordmark and subtitle in **Kode Mono** (`Resources/fonts/KodeMono/`), from `layout.json`, so they're part of the panel render (silk-screen look, slight ink texture).
+- **Printed graphics:** texts are Blender text objects (Monda from `Resources/fonts/Monda/`; the wordmark and subtitle in Kode Mono from `Resources/fonts/KodeMono/`) placed from `layout.json`; icons are imported from `art/icons/*.svg`; section outlines, rule lines and the divider come from an SVG generated from `layout.json`; knob scales are text objects at the `knob_scale` offsets. All are part of the panel render (silk-screen look, slight ink texture).
 
 ## Style (locked)
 The look is **Direction A "classic studio black"**, reference image `../artwork/concepts/direction-1.jpg` (chosen 2026-10-23, replacing Direction C). `art/style.json` holds the materials, colours and details taken from it: satin black painted panel, dark walnut cheeks, black knurled knobs with brushed aluminium caps and printed 0–10 scales (one large knob for Filter Cutoff), cream square buttons each with a small red LED above, a 3-digit amber 7-segment preset readout, white uppercase lettering in Monda (wordmark and subtitle in Kode Mono), rounded section outlines with titles on the top edge.
