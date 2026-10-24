@@ -35,7 +35,7 @@
     "unlit_segments": "faintly visible"
   },
   "print": {
-    "font": "Kode Mono: section titles SemiBold ~16 px @1x (title case as in the reference is fine, but we keep UPPERCASE for consistency), control labels Medium ~11 px @1x, UPPERCASE, letter-spacing ~0.05 em",
+    "font": "Monda for control labels, knob scale numbers and section titles: section titles SemiBold ~16 px @1x, control labels Medium ~11 px @1x, scale numbers Medium ~8 px @1x. Kode Mono for the P5X wordmark (Bold) and subtitle (Medium). UPPERCASE, letter-spacing ~0.05 em",
     "color": "#F2F2EE",
     "accent": "#F0A93B"
   },

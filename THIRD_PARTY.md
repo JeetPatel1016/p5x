@@ -9,8 +9,9 @@ It uses the components below. Nothing else may be added without the author's app
 | JUCE | 8.0.15 | AGPLv3 (or commercial JUCE license) | Framework: plugin wrappers, audio devices, UI. Fetched by CMake, linked into the plugin. | https://github.com/juce-framework/JUCE |
 | Steinberg ASIO SDK | 2.3.4 | GPLv3 option of Steinberg's dual license (proprietary Steinberg ASIO License or GPLv3) | ASIO device support in the Standalone app. Fetched by CMake at build time; never committed to this repo. | https://download.steinberg.net/sdk_downloads/ASIO-SDK_2.3.4_2025-10-15.zip |
 | Catch2 | 3.16.0 | BSL-1.0 | Unit tests only; not shipped. | https://github.com/catchorg/Catch2 |
-| Kode Mono (Isa Ozler) | static instances from the variable font | SIL Open Font License 1.1 | The only typeface; embedded in the plugin. License text: `Resources/fonts/KodeMono/OFL.txt`, shipped with the plugin. | https://github.com/isaozler/kode-mono |
-| fontTools | — | MIT | Build-time only, used once to make the static Kode Mono instances. Not shipped. | https://github.com/fonttools/fonttools |
+| Kode Mono (Isa Ozler) | static instances from the variable font | SIL Open Font License 1.1 | Wordmark, subtitle, code-drawn overlays, Debug and Settings windows; embedded in the plugin. License text: `Resources/fonts/KodeMono/OFL.txt`, shipped with the plugin. | https://github.com/isaozler/kode-mono |
+| Monda (Vernon Adams) | static instances from the variable font (Google Fonts `ofl/monda`, upstream commit 13ca3d8) | SIL Open Font License 1.1 | Panel labels, scale numbers and section titles, baked into the rendered panel art; not embedded in the plugin. License text: `Resources/fonts/Monda/OFL.txt`. | https://github.com/googlefonts/mondaFont |
+| fontTools | — | MIT | Build-time only, used to make the static Kode Mono and Monda instances. Not shipped. | https://github.com/fonttools/fonttools |
 
 Tools used outside the repo and never linked or shipped:
 

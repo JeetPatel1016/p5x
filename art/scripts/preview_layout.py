@@ -29,7 +29,7 @@ def main(layout_path, style_path, out_path):
     cap = style["knob"]["cap_color"]
     skirt = style["knob"]["body_color"]
     amber = style["display"]["segment_color"]
-    font = "font-family=\"Kode Mono, Consolas, monospace\""
+    font = "font-family=\"Monda, Kode Mono, sans-serif\""
 
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
            f'<rect width="{w}" height="{h}" fill="{panel}"/>']
