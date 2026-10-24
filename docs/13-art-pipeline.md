@@ -26,7 +26,7 @@ Every control's position lives in one file, used by **both** the Blender panel s
 ```
 - `x`, `y` = control centre in base (1× @ 100 %) pixels.
 - CMake copies `layout.json` into BinaryData; the editor reads it at construction. A unit test checks every parameter in 01-parameters.md (except `bend_range`) appears exactly once in `controls`, and no unknown IDs appear. Choice parameters drawn as buttons get one control per option, with ids `<param>#<option>` (`lfo_shape#saw`, `lfo_shape#triangle`, `lfo_shape#square`, `flt_kbd#half`, `flt_kbd#full`); the test checks every option has exactly one.
-- Starting positions were generated from the section rows in 08-ui.md § Layout and approved by the user from a flat preview render (`art/scripts/preview_layout.py`). Adjust positions in `layout.json` only.
+- Starting positions were generated from the section rows in 08-ui.md § Layout (flat preview: `art/scripts/preview_layout.py`). The user edits the layout in the Figma file **P5X Panel Layout** (https://www.figma.com/design/ZeemhRsPLO6PgjhCiGRx2O): one 1440 × 600 frame "P5X Panel", one holder frame per control named by its id (`flt_cutoff`, `lfo_shape#saw`) containing an instance of the Knob / Knob Large / Button component and a `label` text, section frames named `section: TITLE`, area frames named by area id. Claude reads the positions back with the Figma connector and merges them with `art/scripts/apply_figma_layout.py`, which refuses missing, duplicated or renamed controls. Nothing else positions controls: Figma is the editor, `layout.json` stays the single source of truth the code and Blender read.
 
 ## Asset list
 | Asset | Frames / states | @1x size | @2x size | File |
