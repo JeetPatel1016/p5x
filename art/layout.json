@@ -1,0 +1,566 @@
+{
+  "_note": "Single source of truth for control positions (13-art-pipeline.md). x, y = control centre in base pixels (buttons: cap centre); areas and sections are top-left + size. Choice params drawn as buttons use <param>#<option> ids.",
+  "base": {
+    "w": 1440,
+    "h": 600
+  },
+  "controls": [
+    {
+      "id": "pm_filt_env",
+      "type": "knob",
+      "label": "FILT ENV",
+      "x": 102,
+      "y": 122
+    },
+    {
+      "id": "pm_osc_b",
+      "type": "knob",
+      "label": "OSC B",
+      "x": 188,
+      "y": 122
+    },
+    {
+      "id": "pm_dest_freq_a",
+      "type": "button",
+      "label": "FREQ A",
+      "x": 81,
+      "y": 218
+    },
+    {
+      "id": "pm_dest_pw_a",
+      "type": "button",
+      "label": "PW A",
+      "x": 145,
+      "y": 218
+    },
+    {
+      "id": "pm_dest_filter",
+      "type": "button",
+      "label": "FILTER",
+      "x": 209,
+      "y": 218
+    },
+    {
+      "id": "lfo_rate",
+      "type": "knob",
+      "label": "FREQUENCY",
+      "x": 369,
+      "y": 122
+    },
+    {
+      "id": "lfo_shape#saw",
+      "type": "button",
+      "label": "SAW",
+      "x": 305,
+      "y": 218
+    },
+    {
+      "id": "lfo_shape#triangle",
+      "type": "button",
+      "label": "TRI",
+      "x": 369,
+      "y": 218
+    },
+    {
+      "id": "lfo_shape#square",
+      "type": "button",
+      "label": "SQUARE",
+      "x": 433,
+      "y": 218
+    },
+    {
+      "id": "wm_mix",
+      "type": "knob",
+      "label": "LFO / NOISE",
+      "x": 657,
+      "y": 122
+    },
+    {
+      "id": "wm_dest_freq_a",
+      "type": "button",
+      "label": "FREQ A",
+      "x": 529,
+      "y": 218
+    },
+    {
+      "id": "wm_dest_freq_b",
+      "type": "button",
+      "label": "FREQ B",
+      "x": 593,
+      "y": 218
+    },
+    {
+      "id": "wm_dest_pw_a",
+      "type": "button",
+      "label": "PW A",
+      "x": 657,
+      "y": 218
+    },
+    {
+      "id": "wm_dest_pw_b",
+      "type": "button",
+      "label": "PW B",
+      "x": 721,
+      "y": 218
+    },
+    {
+      "id": "wm_dest_filter",
+      "type": "button",
+      "label": "FILTER",
+      "x": 785,
+      "y": 218
+    },
+    {
+      "id": "osc_a_freq",
+      "type": "knob",
+      "label": "FREQUENCY",
+      "x": 902,
+      "y": 122
+    },
+    {
+      "id": "osc_a_pw",
+      "type": "knob",
+      "label": "PULSE WIDTH",
+      "x": 988,
+      "y": 122
+    },
+    {
+      "id": "osc_a_saw",
+      "type": "button",
+      "label": "SAW",
+      "x": 881,
+      "y": 218
+    },
+    {
+      "id": "osc_a_pulse",
+      "type": "button",
+      "label": "PULSE",
+      "x": 945,
+      "y": 218
+    },
+    {
+      "id": "osc_a_sync",
+      "type": "button",
+      "label": "SYNC",
+      "x": 1009,
+      "y": 218
+    },
+    {
+      "id": "osc_b_freq",
+      "type": "knob",
+      "label": "FREQUENCY",
+      "x": 1147,
+      "y": 122
+    },
+    {
+      "id": "osc_b_fine",
+      "type": "knob",
+      "label": "FINE",
+      "x": 1233,
+      "y": 122
+    },
+    {
+      "id": "osc_b_pw",
+      "type": "knob",
+      "label": "PULSE WIDTH",
+      "x": 1319,
+      "y": 122
+    },
+    {
+      "id": "osc_b_saw",
+      "type": "button",
+      "label": "SAW",
+      "x": 1105,
+      "y": 218
+    },
+    {
+      "id": "osc_b_tri",
+      "type": "button",
+      "label": "TRI",
+      "x": 1169,
+      "y": 218
+    },
+    {
+      "id": "osc_b_pulse",
+      "type": "button",
+      "label": "PULSE",
+      "x": 1233,
+      "y": 218
+    },
+    {
+      "id": "osc_b_lofreq",
+      "type": "button",
+      "label": "LO FREQ",
+      "x": 1297,
+      "y": 218
+    },
+    {
+      "id": "osc_b_kbd",
+      "type": "button",
+      "label": "KBD",
+      "x": 1361,
+      "y": 218
+    },
+    {
+      "id": "mix_osc_a",
+      "type": "knob",
+      "label": "OSC A",
+      "x": 86,
+      "y": 334
+    },
+    {
+      "id": "mix_osc_b",
+      "type": "knob",
+      "label": "OSC B",
+      "x": 172,
+      "y": 334
+    },
+    {
+      "id": "mix_noise",
+      "type": "knob",
+      "label": "NOISE",
+      "x": 129,
+      "y": 426
+    },
+    {
+      "id": "flt_cutoff",
+      "type": "knob_large",
+      "label": "CUTOFF",
+      "x": 284,
+      "y": 334
+    },
+    {
+      "id": "flt_res",
+      "type": "knob",
+      "label": "RESONANCE",
+      "x": 376,
+      "y": 334
+    },
+    {
+      "id": "flt_env_amt",
+      "type": "knob",
+      "label": "ENV AMT",
+      "x": 462,
+      "y": 334
+    },
+    {
+      "id": "flt_kbd#half",
+      "type": "button",
+      "label": "KBD 1/2",
+      "x": 334,
+      "y": 430
+    },
+    {
+      "id": "flt_kbd#full",
+      "type": "button",
+      "label": "KBD FULL",
+      "x": 406,
+      "y": 430
+    },
+    {
+      "id": "fenv_attack",
+      "type": "knob",
+      "label": "ATTACK",
+      "x": 568,
+      "y": 334
+    },
+    {
+      "id": "fenv_decay",
+      "type": "knob",
+      "label": "DECAY",
+      "x": 654,
+      "y": 334
+    },
+    {
+      "id": "fenv_sustain",
+      "type": "knob",
+      "label": "SUSTAIN",
+      "x": 568,
+      "y": 426
+    },
+    {
+      "id": "fenv_release",
+      "type": "knob",
+      "label": "RELEASE",
+      "x": 654,
+      "y": 426
+    },
+    {
+      "id": "aenv_attack",
+      "type": "knob",
+      "label": "ATTACK",
+      "x": 760,
+      "y": 334
+    },
+    {
+      "id": "aenv_decay",
+      "type": "knob",
+      "label": "DECAY",
+      "x": 846,
+      "y": 334
+    },
+    {
+      "id": "aenv_sustain",
+      "type": "knob",
+      "label": "SUSTAIN",
+      "x": 760,
+      "y": 426
+    },
+    {
+      "id": "aenv_release",
+      "type": "knob",
+      "label": "RELEASE",
+      "x": 846,
+      "y": 426
+    },
+    {
+      "id": "perf_glide",
+      "type": "knob",
+      "label": "GLIDE",
+      "x": 1014,
+      "y": 334
+    },
+    {
+      "id": "perf_vintage",
+      "type": "knob",
+      "label": "VINTAGE",
+      "x": 1100,
+      "y": 334
+    },
+    {
+      "id": "perf_unison",
+      "type": "button",
+      "label": "UNISON",
+      "x": 946,
+      "y": 430
+    },
+    {
+      "id": "perf_voices",
+      "type": "cycle",
+      "label": "VOICES",
+      "x": 1020,
+      "y": 430
+    },
+    {
+      "id": "perf_velocity",
+      "type": "button",
+      "label": "VELOCITY",
+      "x": 1094,
+      "y": 430
+    },
+    {
+      "id": "perf_aftertouch",
+      "type": "button",
+      "label": "AFTERTOUCH",
+      "x": 1168,
+      "y": 430
+    },
+    {
+      "id": "master_tune",
+      "type": "knob",
+      "label": "TUNE",
+      "x": 1268,
+      "y": 334
+    },
+    {
+      "id": "master_volume",
+      "type": "knob",
+      "label": "VOLUME",
+      "x": 1354,
+      "y": 334
+    }
+  ],
+  "areas": [
+    {
+      "id": "cheek_left",
+      "x": 0,
+      "y": 0,
+      "w": 28,
+      "h": 600
+    },
+    {
+      "id": "cheek_right",
+      "x": 1412,
+      "y": 0,
+      "w": 28,
+      "h": 600
+    },
+    {
+      "id": "wordmark",
+      "x": 44,
+      "y": 12,
+      "w": 96,
+      "h": 36
+    },
+    {
+      "id": "subtitle",
+      "x": 148,
+      "y": 24,
+      "w": 380,
+      "h": 14
+    },
+    {
+      "id": "preset_prev",
+      "x": 603,
+      "y": 8,
+      "w": 34,
+      "h": 38
+    },
+    {
+      "id": "preset_display",
+      "x": 656,
+      "y": 6,
+      "w": 128,
+      "h": 36
+    },
+    {
+      "id": "preset_name",
+      "x": 640,
+      "y": 44,
+      "w": 160,
+      "h": 14
+    },
+    {
+      "id": "preset_next",
+      "x": 803,
+      "y": 8,
+      "w": 34,
+      "h": 38
+    },
+    {
+      "id": "preset_save",
+      "x": 853,
+      "y": 8,
+      "w": 34,
+      "h": 38
+    },
+    {
+      "id": "midi_led",
+      "x": 1176,
+      "y": 26,
+      "w": 8,
+      "h": 8
+    },
+    {
+      "id": "cpu",
+      "x": 1192,
+      "y": 22,
+      "w": 72,
+      "h": 16
+    },
+    {
+      "id": "debug",
+      "x": 1283,
+      "y": 8,
+      "w": 34,
+      "h": 38
+    },
+    {
+      "id": "settings",
+      "x": 1352,
+      "y": 14,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "id": "wheel_pitch",
+      "x": 62,
+      "y": 504,
+      "w": 26,
+      "h": 70
+    },
+    {
+      "id": "wheel_mod",
+      "x": 120,
+      "y": 504,
+      "w": 26,
+      "h": 70
+    },
+    {
+      "id": "keyboard",
+      "x": 216,
+      "y": 490,
+      "w": 1188,
+      "h": 100
+    }
+  ],
+  "sections": [
+    {
+      "title": "POLY-MOD",
+      "x": 36,
+      "y": 62,
+      "w": 218,
+      "h": 208
+    },
+    {
+      "title": "LFO",
+      "x": 260,
+      "y": 62,
+      "w": 218,
+      "h": 208
+    },
+    {
+      "title": "WHEEL-MOD",
+      "x": 484,
+      "y": 62,
+      "w": 346,
+      "h": 208
+    },
+    {
+      "title": "OSCILLATOR A",
+      "x": 836,
+      "y": 62,
+      "w": 218,
+      "h": 208
+    },
+    {
+      "title": "OSCILLATOR B",
+      "x": 1060,
+      "y": 62,
+      "w": 346,
+      "h": 208
+    },
+    {
+      "title": "MIXER",
+      "x": 36,
+      "y": 274,
+      "w": 186,
+      "h": 208
+    },
+    {
+      "title": "FILTER",
+      "x": 228,
+      "y": 274,
+      "w": 284,
+      "h": 208
+    },
+    {
+      "title": "FILTER ENVELOPE",
+      "x": 518,
+      "y": 274,
+      "w": 186,
+      "h": 208
+    },
+    {
+      "title": "AMPLIFIER ENVELOPE",
+      "x": 710,
+      "y": 274,
+      "w": 186,
+      "h": 208
+    },
+    {
+      "title": "PERFORMANCE + EXTRAS",
+      "x": 902,
+      "y": 274,
+      "w": 310,
+      "h": 208
+    },
+    {
+      "title": "MASTER",
+      "x": 1218,
+      "y": 274,
+      "w": 186,
+      "h": 208
+    }
+  ]
+}
