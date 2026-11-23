@@ -16,3 +16,4 @@ Desktop.ini
 # Blender preview files (scripts are the source)
 art/**/*.blend
 art/**/*.blend1
+__pycache__/
