@@ -50,7 +50,9 @@ Output folder: `Resources/ui/1x/` and `Resources/ui/2x/`. Rendered PNGs are **co
 - Blender 5.2 LTS, run headless: `blender -b -P art/scripts/render_all.py -- --scale 2 --out Resources/ui/2x`.
 - Scripts: `render_panel.py`, `render_knob.py`, `render_button.py`, `render_wheels.py`, `render_keys.py`, `render_all.py`, shared `style.py` (materials, lights, camera). All geometry and materials are built by code; no hand-edited `.blend` files committed (a generated `.blend` may be saved for preview but isn't a source).
 - **Camera:** orthographic, straight top-down, so knob frames composite exactly onto the panel. Same camera settings for every asset; ortho scale derived from pixel size.
-- **Lighting (identical for all assets):** one large soft area light from the top-left at 45°, plus a dim fill from the right, plus a subtle environment (CC0 studio HDRI). Consistent lighting is what makes separate renders look like one object.
+- **Lighting (identical for all assets), from `art/lighting.json`:** sun lights only (a key from the top left and a dim fill), plus the CC0 studio HDRI "Studio Small 09" for reflections and ambient light, desaturated and tilted so its softboxes reflect in curved and glossy surfaces. Colour management (AgX, look, exposure) lives in the same file. No position-dependent lights: they would light the panel differently from the separately rendered controls.
+- **Lighting lab:** `blender -b -P art/scripts/lighting_lab.py` assembles the whole instrument in one scene with that lighting and saves `build/lighting-lab/P5X-lighting-lab.blend`; the user tunes lights and colour management there by eye, saves, and `blender -b <that .blend> -P art/scripts/read_lighting.py` writes the values back into `art/lighting.json`.
+- **CC0 inputs:** `art/scripts/fetch_assets.py` downloads the HDRI and the Poly Haven "Rosewood Veneer 1" maps (wood, graded to walnut) into `build/art-cache/`, MD5-checked; never committed.
 - **Shadows:** knobs, buttons and wheels render on a transparent background with their contact shadow included (shadow catcher). The panel renders without them.
 - **Render:** Cycles, fixed seed, 256 samples + denoiser, 16-bit PNG then quantized to 8-bit with dithering. Colour management: AgX, same look for all.
 - **Printed graphics:** texts are Blender text objects (Monda from `Resources/fonts/Monda/`; the wordmark and subtitle in Kode Mono from `Resources/fonts/KodeMono/`) placed from `layout.json`; icons are imported from `art/icons/*.svg`; section outlines, rule lines and the divider come from an SVG generated from `layout.json`; knob scales are text objects at the `knob_scale` offsets. All are part of the panel render (silk-screen look, slight ink texture).
@@ -69,7 +71,7 @@ The look is **Direction A "classic studio black"**, reference image `../artwork/
 - The @1x/@2x choice and resampling rules are in 08-ui.md § Tech.
 
 ## Tests / acceptance
-- `render_all.py` is deterministic: two runs produce identical PNG hashes (fixed seed, no timestamps in metadata).
+- `render_all.py` is deterministic: two runs produce identical PNG hashes (fixed seed; the HDRI and LEDs aren't importance-sampled as lights; repeated parts are linked copies of one mesh; all PNG text metadata, including Cycles' render timings, is stripped).
 - Filmstrip frame count and dimensions match the table (unit test reads the PNG headers).
 - Layout test above (every param has exactly one control).
 - Manual: knob at 0 / 50 / 100 % lines up with the printed scale; lighting looks consistent between panel, knobs and buttons.

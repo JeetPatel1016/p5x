@@ -16,6 +16,8 @@ import bmesh
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 STYLE = json.load(open(os.path.join(ROOT, "art", "style.json"), encoding="utf-8"))
 LAYOUT = json.load(open(os.path.join(ROOT, "art", "layout.json"), encoding="utf-8"))
+LIGHTING_PATH = os.path.join(ROOT, "art", "lighting.json")
+LIGHTING = json.load(open(LIGHTING_PATH, encoding="utf-8"))
 SEED = 1
 
 
@@ -54,16 +56,51 @@ def setup_render(width_px, height_px, samples, transparent, device="CPU"):
         c.denoiser = "OPENIMAGEDENOISE"
     c.use_adaptive_sampling = False
     c.max_bounces = 6
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = "None"
-    scene.view_settings.exposure = 0.0
+    view(LIGHTING["view"])
+    studio_world(LIGHTING["world"])
 
+
+def view(v):
+    """Colour management from lighting.json (the user tunes it in the lighting lab)."""
+    vs = bpy.context.scene.view_settings
+    vs.view_transform = v["view_transform"]
+    try:
+        vs.look = v["look"]
+    except TypeError:
+        vs.look = "None"
+    vs.exposure = v["exposure"]
+    vs.gamma = v["gamma"]
+
+
+def studio_world(w):
+    """CC0 studio HDRI (fetch_assets.py) for reflections and soft ambient light, from lighting.json:
+    strength, saturation (the studio was shot at 2750 K; desaturating keeps it neutral) and rotation
+    (tilted so its softboxes sit above the panel, where curved and glossy surfaces reflect them)."""
+    import fetch_assets
     world = bpy.data.worlds.new("studio")
     world.use_nodes = True
-    bg = world.node_tree.nodes["Background"]
-    bg.inputs["Color"].default_value = (0.32, 0.32, 0.33, 1.0)  # soft studio ambient (no HDRI file)
-    bg.inputs["Strength"].default_value = 0.4
-    scene.world = world
+    nt = world.node_tree
+    bg = nt.nodes["Background"]
+    env = nt.nodes.new("ShaderNodeTexEnvironment")
+    env.name = env.label = "HDRI"
+    env.image = bpy.data.images.load(fetch_assets.ensure(w["hdri"]))
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.name = mapping.label = "HDRI rotation"
+    mapping.inputs["Rotation"].default_value = [math.radians(a) for a in w["rotation_deg"]]
+    nt.links.new(coord.outputs["Generated"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], env.inputs["Vector"])
+    neutral = nt.nodes.new("ShaderNodeHueSaturation")
+    neutral.name = neutral.label = "HDRI saturation"
+    neutral.inputs["Saturation"].default_value = w["saturation"]
+    nt.links.new(env.outputs["Color"], neutral.inputs["Color"])
+    nt.links.new(neutral.outputs["Color"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = w["strength"]
+    # Don't importance-sample the HDRI as a light: renders must be identical between runs
+    # (13 § Tests). The denoiser absorbs the extra noise.
+    if hasattr(world, "cycles") and hasattr(world.cycles, "sampling_method"):
+        world.cycles.sampling_method = "NONE"
+    bpy.context.scene.world = world
 
 
 def camera(center_x, center_y, width_units, height_units):
@@ -79,23 +116,39 @@ def camera(center_x, center_y, width_units, height_units):
 
 
 def lights():
-    """Key from the top left at 45 degrees, dim fill from the right (13 § Lighting)."""
-    def sun(name, strength, angle_deg, rot):
-        d = bpy.data.lights.new(name, "SUN")
-        d.energy = strength
-        d.angle = math.radians(angle_deg)
-        o = bpy.data.objects.new(name, d)
-        o.rotation_euler = rot
+    """The sun lights from lighting.json. Suns light every asset the same wherever it sits, so the
+    separately rendered controls match the panel (13 § Lighting)."""
+    for sun in LIGHTING["suns"]:
+        d = bpy.data.lights.new(sun["name"], "SUN")
+        d.energy = sun["strength"]
+        d.angle = math.radians(sun["angle_deg"])
+        d.color = sun["color"]
+        o = bpy.data.objects.new(sun["name"], d)
+        o.rotation_euler = [math.radians(a) for a in sun["rotation_deg"]]
         bpy.context.scene.collection.objects.link(o)
-    # Direction towards the light: up-left and 45 degrees above the panel.
-    sun("key", 2.8, 12.0, (math.radians(45.0), 0.0, math.radians(-135.0)))
-    sun("fill", 0.6, 25.0, (math.radians(60.0), 0.0, math.radians(90.0)))
 
 
 def render_to(path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.context.scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
+    strip_png_metadata(path)
+
+
+def strip_png_metadata(path):
+    """Keep only the image and colour chunks. Cycles writes render timings as text metadata, which
+    vary between runs and broke identical hashes (13 § Tests); they also don't belong in shipped art."""
+    import struct
+    keep = {b"IHDR", b"PLTE", b"sRGB", b"gAMA", b"cHRM", b"IDAT", b"IEND"}
+    data = open(path, "rb").read()
+    out, i = bytearray(data[:8]), 8
+    while i < len(data):
+        n = struct.unpack(">I", data[i:i + 4])[0]
+        if data[i + 4:i + 8] in keep:
+            out += data[i:i + 12 + n]
+        i += 12 + n
+    with open(path, "wb") as f:
+        f.write(out)
 
 
 # --- Materials ------------------------------------------------------------------------------------
@@ -137,57 +190,121 @@ def no_light_sampling(m):
         m.cycles.emission_sampling = "NONE"
 
 
+def brushed_aluminium(name="aluminium"):
+    """Knob cap: metal with concentric brushing (anisotropy along circles round the knob axis) and
+    faint machining rings."""
+    if name in _MATS:
+        return _MATS[name]
+    m = principled(name, "#C9C9C5", rough=0.2, metal=1.0, aniso=0.85)
+    nt = m.node_tree
+    p = nt.nodes["Principled BSDF"]
+    tangent = nt.nodes.new("ShaderNodeTangent")
+    tangent.direction_type = "RADIAL"
+    tangent.axis = "Z"
+    nt.links.new(tangent.outputs["Tangent"], p.inputs["Tangent"])
+    rings = nt.nodes.new("ShaderNodeTexWave")
+    rings.wave_type = "RINGS"
+    rings.inputs["Scale"].default_value = 0.9
+    rings.inputs["Distortion"].default_value = 0.6
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    nt.links.new(coord.outputs["Object"], rings.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.04
+    nt.links.new(rings.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
+    return m
+
+
 def panel_paint():
+    """Satin black paint: faint orange peel, slightly uneven roughness and fine hairline scuffs."""
     if "panel" in _MATS:
         return _MATS["panel"]
     m = principled("panel", STYLE["panel"]["color"], rough=0.42)
     nt = m.node_tree
     p = nt.nodes["Principled BSDF"]
-    # Satin paint: a very faint orange-peel bump.
-    noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 0.9
-    noise.inputs["Detail"].default_value = 4.0
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    # Orange peel.
+    peel = nt.nodes.new("ShaderNodeTexNoise")
+    peel.inputs["Scale"].default_value = 0.9
+    peel.inputs["Detail"].default_value = 4.0
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.025
-    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.03
+    nt.links.new(peel.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
+    # Roughness: broad unevenness plus fine scuffs (noise stretched into short streaks).
+    broad = nt.nodes.new("ShaderNodeTexNoise")
+    broad.inputs["Scale"].default_value = 0.004
+    broad.inputs["Detail"].default_value = 3.0
+    stretch = nt.nodes.new("ShaderNodeMapping")
+    stretch.inputs["Scale"].default_value = (0.02, 0.6, 1.0)
+    stretch.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(18.0))
+    scuff = nt.nodes.new("ShaderNodeTexNoise")
+    scuff.inputs["Scale"].default_value = 3.0
+    scuff.inputs["Detail"].default_value = 8.0
+    scuff_ramp = nt.nodes.new("ShaderNodeValToRGB")
+    scuff_ramp.color_ramp.elements[0].position = 0.62
+    scuff_ramp.color_ramp.elements[1].position = 0.7
+    nt.links.new(coord.outputs["Object"], broad.inputs["Vector"])
+    nt.links.new(coord.outputs["Object"], stretch.inputs["Vector"])
+    nt.links.new(stretch.outputs["Vector"], scuff.inputs["Vector"])
+    nt.links.new(scuff.outputs["Fac"], scuff_ramp.inputs["Fac"])
+    rough = nt.nodes.new("ShaderNodeMath")
+    rough.operation = "MULTIPLY_ADD"  # 0.36 + 0.12 * broad
+    rough.inputs[1].default_value = 0.12
+    rough.inputs[2].default_value = 0.36
+    nt.links.new(broad.outputs["Fac"], rough.inputs[0])
+    scale_scuff = nt.nodes.new("ShaderNodeMath")
+    scale_scuff.operation = "MULTIPLY"
+    scale_scuff.inputs[1].default_value = 0.12
+    nt.links.new(scuff_ramp.outputs["Color"], scale_scuff.inputs[0])
+    with_scuffs = nt.nodes.new("ShaderNodeMath")
+    with_scuffs.operation = "SUBTRACT"
+    nt.links.new(rough.outputs["Value"], with_scuffs.inputs[0])
+    nt.links.new(scale_scuff.outputs["Value"], with_scuffs.inputs[1])
+    nt.links.new(with_scuffs.outputs["Value"], p.inputs["Roughness"])
     return m
 
 
 def walnut(grain="x"):
-    """Dark walnut; grain runs along x (the rail) or y (the cheeks)."""
+    """Cheeks and rail: Poly Haven "Rosewood Veneer 1" (CC0, fetch_assets.py) colour, roughness and
+    normal maps, graded from rosewood's orange-red towards the walnut tone in style.json. Grain runs
+    along x (the rail) or y (the cheeks)."""
     key = "walnut_" + grain
     if key in _MATS:
         return _MATS[key]
+    import fetch_assets
     m = principled(key, STYLE["cheeks"]["color"], rough=0.5)
     nt = m.node_tree
     p = nt.nodes["Principled BSDF"]
     coord = nt.nodes.new("ShaderNodeTexCoord")
     mapping = nt.nodes.new("ShaderNodeMapping")
-    # Stretch the noise along the grain, then turn it into fine lines with a wave.
-    mapping.inputs["Scale"].default_value = (0.01, 0.35, 1.0) if grain == "x" else (0.35, 0.01, 1.0)
-    noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 4.0
-    noise.inputs["Detail"].default_value = 6.0
-    noise.inputs["Roughness"].default_value = 0.6
-    wave = nt.nodes.new("ShaderNodeTexWave")
-    wave.bands_direction = "Y" if grain == "x" else "X"
-    wave.inputs["Scale"].default_value = 0.08
-    wave.inputs["Distortion"].default_value = 1.5
-    wave.inputs["Detail"].default_value = 2.0
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = "FLOAT"
-    mix.inputs["Factor"].default_value = 0.55
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = srgb("#3B2518")
-    ramp.color_ramp.elements[1].color = srgb("#6A4632")
+    # One texture tile spans 1600 base pixels; the texture's grain is vertical, so turn it for the rail.
+    mapping.inputs["Scale"].default_value = (1.0 / 1600.0, 1.0 / 1600.0, 1.0)
+    mapping.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(90.0) if grain == "x" else 0.0)
     nt.links.new(coord.outputs["Object"], mapping.inputs["Vector"])
-    nt.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
-    nt.links.new(coord.outputs["Object"], wave.inputs["Vector"])
-    nt.links.new(noise.outputs["Fac"], mix.inputs["A"])
-    nt.links.new(wave.outputs["Fac"], mix.inputs["B"])
-    nt.links.new(mix.outputs["Result"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], p.inputs["Base Color"])
+
+    def image(name, colour):
+        node = nt.nodes.new("ShaderNodeTexImage")
+        node.image = bpy.data.images.load(fetch_assets.ensure(name), check_existing=True)
+        node.image.colorspace_settings.name = "sRGB" if colour else "Non-Color"
+        node.extension = "REPEAT"
+        nt.links.new(mapping.outputs["Vector"], node.inputs["Vector"])
+        return node
+
+    diffuse, rough, normal = image("wood_diffuse", True), image("wood_rough", False), image("wood_normal", False)
+    grade = nt.nodes.new("ShaderNodeHueSaturation")  # rosewood -> walnut
+    grade.inputs["Hue"].default_value = 0.53
+    grade.inputs["Saturation"].default_value = 0.6
+    grade.inputs["Value"].default_value = 0.62
+    nt.links.new(diffuse.outputs["Color"], grade.inputs["Color"])
+    nt.links.new(grade.outputs["Color"], p.inputs["Base Color"])
+    nt.links.new(rough.outputs["Color"], p.inputs["Roughness"])
+    nmap = nt.nodes.new("ShaderNodeNormalMap")
+    nmap.inputs["Strength"].default_value = 0.6
+    nt.links.new(normal.outputs["Color"], nmap.inputs["Color"])
+    nt.links.new(nmap.outputs["Normal"], p.inputs["Normal"])
+    if "Coat Weight" in p.inputs:
+        p.inputs["Coat Weight"].default_value = 0.15  # oiled finish
     return m
 
 
@@ -265,7 +382,7 @@ def grid_top(name, cx, cy, w, h, z, mat, cell=12.0):
     return mesh_object(name, verts, faces, mat)
 
 
-def cylinder(name, cx, cy, radius, depth, mat, z0=0.0, segments=64, knurl=0, knurl_depth=0.0, bevel=0.0):
+def cylinder(name, cx, cy, radius, depth, mat, z0=0.0, segments=64, knurl=0, knurl_depth=0.0, bevel=0.0, caps=True):
     bm = bmesh.new()
     n = segments if not knurl else knurl * 2
     ring = []
@@ -280,6 +397,10 @@ def cylinder(name, cx, cy, radius, depth, mat, z0=0.0, segments=64, knurl=0, knu
     if bevel > 0:
         top_edges = [e for e in bm.edges if all(abs(v.co.z - (z0 + depth)) < 1e-6 for v in e.verts)]
         bmesh.ops.bevel(bm, geom=top_edges, offset=bevel, segments=3, profile=0.5, affect="EDGES")
+    if not caps:
+        # Open tube: for a cylinder lying on its side the end caps face the top-down camera edge-on,
+        # and rays grazing them hit or miss depending on thread timing (renders differed by 1/255).
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.normal.z) > 0.99], context="FACES_ONLY")
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()

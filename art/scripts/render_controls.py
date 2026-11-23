@@ -1,9 +1,11 @@
 # P5X — Copyright (c) 2026 Jeet Patel. Licensed under GPL-3.0-or-later.
 #
 # Filmstrip assets (13-art-pipeline.md § Asset list): knob, knob_alt, button, wheel_pitch,
-# wheel_mod, key_white, key_black. Each strip is rendered in one pass: all frames sit in a vertical
-# column under one orthographic camera, so every frame gets identical light and the strip comes out
-# of Blender ready to use. Frame 0 is at the top.
+# wheel_mod, key_white, key_black. Each control type is a builder that makes its meshes once and
+# places linked copies anywhere (copies of one mesh render identically run after run, unlike many
+# separately built meshes). The strips put every frame in one vertical column under one camera, so
+# all frames share the same light; the lighting lab uses the same builders to assemble the whole
+# instrument. Frame 0 is at the top of a strip.
 
 import math
 import os
@@ -13,41 +15,38 @@ sys.path.insert(0, os.path.dirname(__file__))
 import style as S  # noqa: E402
 
 KNOB_FRAMES, WHEEL_FRAMES = 128, 65
+BUTTON_STATES = [("off", False), ("on", False), ("dim", False), ("off", True), ("on", True), ("dim", True)]
 
 
-def _strip_scene(frame_w, frame_h, frames, scale, samples, transparent, device):
-    S.reset()
-    S.setup_render(frame_w * scale, frame_h * scale * frames, samples, transparent, device)
-    height = frame_h * frames
-    S.camera(frame_w / 2, height / 2, frame_w, height)
-    S.lights()
-    if transparent:
-        S.shadow_catcher(frame_w / 2, height / 2, frame_w, height)
-    # Frame i's centre, frame 0 at the top of the image.
-    return lambda i: (frame_w / 2, height - (i + 0.5) * frame_h)
+def _copy(proto, used):
+    """The prototype the first time, then linked copies sharing its mesh."""
+    if not used[0]:
+        used[0] = True
+        return proto
+    return S.link(proto.copy())
 
 
-def knob(alt, scale, out, samples, device):
-    centre = _strip_scene(60, 60, KNOB_FRAMES, scale, samples, True, device)
-    st = S.STYLE["knob_alt"] if alt else S.STYLE["knob"]
-    skirt_mat = S.principled("knob_alt_skirt" if alt else "knob_skirt", st["body_color"], rough=0.38 if alt else 0.32)
-    cap_mat = S.principled("aluminium", S.STYLE["knob"]["cap_color"], rough=0.28, metal=1.0, aniso=0.6)
-    mark_mat = S.principled("knob_mark_dark" if alt else "knob_mark", "#111111" if alt else "#F2F2EE", rough=0.5)
+class Knob:
+    """60 x 60 knob centred on (cx, cy): knurled skirt, brushed cap, indicator."""
 
-    # Shared meshes (linked duplicates per frame): knurled skirt, domed cap, indicator line.
-    skirt = S.cylinder("skirt", 0, 0, 18.0, 12.0, skirt_mat, knurl=40, knurl_depth=0.45, bevel=1.0)
-    cap = S.cylinder("cap", 0, 0, 11.0, 13.6, cap_mat, segments=96, bevel=1.2)
-    mark = S.strip("mark", 0, 11.8, 0, 17.0, 1.7, 12.03, mark_mat)
-    parts = [skirt, cap, mark]
+    def __init__(self, alt):
+        st = S.STYLE["knob_alt"] if alt else S.STYLE["knob"]
+        skirt_mat = S.principled("knob_alt_skirt" if alt else "knob_skirt", st["body_color"] if alt else "#08080A",
+                                 rough=0.36 if alt else 0.28, coat=0.0 if alt else 0.35)
+        mark_mat = S.principled("knob_mark_dark" if alt else "knob_mark", "#111111" if alt else "#F2F2EE", rough=0.5)
+        # Tall skirt with fine deep knurling and a chamfered top that catches the light; the cap
+        # stands proud with a rounded (domed) edge.
+        self.parts = [S.cylinder("skirt", 0, 0, 18.0, 14.0, skirt_mat, knurl=60, knurl_depth=0.7, bevel=1.6),
+                      S.cylinder("cap", 0, 0, 11.0, 16.0, S.brushed_aluminium(), segments=128, bevel=2.2),
+                      S.strip("mark", 0, 11.9, 0, 16.6, 1.7, 14.03, mark_mat)]
+        self.used = [[False] for _ in self.parts]
 
-    for i in range(KNOB_FRAMES):
-        cx, cy = centre(i)
-        angle = -135.0 + 270.0 * i / (KNOB_FRAMES - 1)  # clockwise from straight up
-        for p in parts:
-            o = p if i == 0 else S.link(p.copy())
+    def place(self, cx, cy, angle_deg):
+        """angle_deg: clockwise from straight up, −135 … +135."""
+        for p, used in zip(self.parts, self.used):
+            o = _copy(p, used)
             o.location = (cx, cy, 0.0)
-            o.rotation_euler = (0.0, 0.0, -math.radians(angle))
-    S.render_to(os.path.join(out, "knob_alt.png" if alt else "knob.png"))
+            o.rotation_euler = (0.0, 0.0, -math.radians(angle_deg))
 
 
 def _glow_material(name, hex_color, strength):
@@ -68,8 +67,6 @@ def _glow_material(name, hex_color, strength):
     grad.gradient_type = "SPHERICAL"
     coord = nt.nodes.new("ShaderNodeTexCoord")
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[1].position = 1.0
     scale = nt.nodes.new("ShaderNodeMapping")
     scale.inputs["Scale"].default_value = (1.0 / 4.5, 1.0 / 4.5, 1.0)  # halo radius 4.5 px
     nt.links.new(coord.outputs["Object"], scale.inputs["Vector"])
@@ -83,72 +80,154 @@ def _glow_material(name, hex_color, strength):
     return m
 
 
-def button(scale, out, samples, device):
-    # Frames: off, on, dim, off-pressed, on-pressed, dim-pressed (13 § Asset list).
-    centre = _strip_scene(25, 39, 6, scale, samples, True, device)
-    b = S.STYLE["button"]
-    cap = S.principled("button_cap", b["cap_color"], rough=0.45)
-    cap_pressed = S.principled("button_cap_pressed", "#252422", rough=0.5)
-    inset = S.principled("button_inset", "#222120", rough=0.55)
-    led = {
-        "off": S.principled("led_off", b["led_off_color"], rough=0.15),
-        "on": S.principled("led_on", "#FF3B2F", rough=0.2, emission=b["led_on_color"], strength=6.0),
-        "dim": S.principled("led_dim", "#9A1E18", rough=0.2, emission=b["led_dim_color"], strength=2.0),
-    }
-    glow = {"on": _glow_material("glow_on", b["led_on_color"], 1.6), "dim": _glow_material("glow_dim", b["led_dim_color"], 0.6)}
+class Button:
+    """25 x 39 button centred on (cx, cy): charcoal cap with an inset, red LED under a clear dome."""
 
-    states = [("off", False), ("on", False), ("dim", False), ("off", True), ("on", True), ("dim", True)]
-    for i, (state, pressed) in enumerate(states):
-        cx, cy = centre(i)
-        top = cy + 39 / 2  # frame top edge
+    def __init__(self):
+        b = S.STYLE["button"]
+        cap = S.principled("button_cap", b["cap_color"], rough=0.42, coat=0.3)  # satin with a soft sheen
+        cap_pressed = S.principled("button_cap_pressed", "#242321", rough=0.46, coat=0.3)
+        inset = S.principled("button_inset", "#1E1D1C", rough=0.6)
+        lens = S.principled("led_lens", "#FFFFFF", rough=0.05, coat=1.0)
+        if "Transmission Weight" in lens.node_tree.nodes["Principled BSDF"].inputs:
+            lens.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 1.0
+        led = {"off": S.principled("led_off", b["led_off_color"], rough=0.15),
+               "on": S.principled("led_on", "#FF3B2F", rough=0.2, emission=b["led_on_color"], strength=6.0),
+               "dim": S.principled("led_dim", "#9A1E18", rough=0.2, emission=b["led_dim_color"], strength=2.0)}
+        glow = {"on": _glow_material("glow_on", b["led_on_color"], 1.6),
+                "dim": _glow_material("glow_dim", b["led_dim_color"], 0.6)}
+        # Prototypes in frame coordinates (origin = control centre; the cap is 25 x 36, its top 2 px
+        # below the frame top; the LED 9 px below it).
+        self.proto = {
+            "cap": S.rounded_box("cap", 0, 19.5 - 20.0, 25.0, 36.0, 6.0, 2.0, 1.4, cap),
+            "cap_pressed": S.rounded_box("cap_pressed", 0, 19.5 - 20.0, 25.0, 36.0, 5.0, 2.0, 1.4, cap_pressed),
+            "inset": S.rounded_box("inset", 0, 19.5 - 26.5, 19.0, 17.0, 6.02, 1.0, 0.6, inset),
+            "lens": S.cylinder("lens", 0, 19.5 - 9.0, 2.6, 7.3, lens, segments=48, bevel=1.2),
+        }
+        for state in ("off", "on", "dim"):
+            self.proto["led_" + state] = S.cylinder("led_" + state, 0, 19.5 - 9.0, 2.0, 6.6, led[state], segments=32, bevel=0.5)
+        for state, mat in glow.items():
+            g = S.plane("glow_" + state, 0.0, 0.0, 9.0, 9.0, 0.0, mat)
+            g.location = (0.0, 19.5 - 9.0, 6.7)
+            self.proto["glow_" + state] = g
+        self.used = {k: [False] for k in self.proto}
+        for k, o in self.proto.items():  # prototypes stay hidden until placed
+            o.hide_render = True
+            o.hide_viewport = True
+
+    def place(self, cx, cy, state="off", pressed=False):
         dz = -1.0 if pressed else 0.0
-        # Cap: 25 x 36, its top 2 px below the frame top (design); inset square lower on the cap.
-        S.rounded_box(f"cap{i}", cx, top - 20.0, 25.0, 36.0, 6.0 + dz, 2.0, 1.4, cap_pressed if pressed else cap)
-        S.rounded_box(f"inset{i}", cx, top - 26.5, 19.0, 17.0, 6.02 + dz, 1.0, 0.6, inset)
-        S.cylinder(f"led{i}", cx, top - 9.0, 2.0, 6.6 + dz, led[state], segments=32, bevel=0.5)
-        if state in glow:
-            g = S.plane(f"glow{i}", 0.0, 0.0, 9.0, 9.0, 0.0, glow[state])
-            g.location = (cx, top - 9.0, 6.7 + dz)
+        names = ["cap_pressed" if pressed else "cap", "inset", "lens", "led_" + state]
+        if state in ("on", "dim"):
+            names.append("glow_" + state)
+        for n in names:
+            o = _copy(self.proto[n], self.used[n])
+            o.hide_render = o.hide_viewport = False
+            base = self.proto[n].location if n.startswith("glow") else (0.0, 0.0, 0.0)
+            o.location = (cx + base[0], cy + base[1], base[2] + (0.0 if n == "cap_pressed" else dz))
+
+
+class Wheel:
+    """36 x 189 wheel centred on (cx, cy) with its dark well. turn_deg: +35 = full down … −35 = full up."""
+
+    RADIUS = 92.0
+
+    def __init__(self, marker):
+        well = S.principled("wheel_well", "#0A0A0A", rough=0.7)
+        rubber = S.principled("wheel_rubber", "#1A1A1A", rough=0.75)
+        self.well = S.plane("well", 0.0, 0.0, 36.0, 189.0, 0.0, well)
+        self.tube = S.cylinder("wheel", 0, 0, self.RADIUS, 30.0, rubber, knurl=72, knurl_depth=1.2, caps=False)
+        self.mark = None
+        if marker:
+            self.mark = S.rounded_box("mark", 0, 0, 30.5, 2.4, 1.0, 0.4, 0.0,
+                                      S.principled("wheel_marker", "#E8E8E4", rough=0.5), z0=self.RADIUS - 0.6)
+        self.used = [[False], [False], [False]]
+
+    def place(self, cx, cy, turn_deg, well_z=-200.0):
+        turn = math.radians(turn_deg)
+        w = _copy(self.well, self.used[0])
+        w.location = (cx, cy, well_z)  # the well sits below the wheel: no intersecting geometry
+        t = _copy(self.tube, self.used[1])
+        t.rotation_mode = "ZYX"  # spin about the tube's own axis first, then lay it along x
+        t.rotation_euler = (0.0, math.radians(90.0), turn)
+        t.location = (cx - 15.0, cy, -self.RADIUS + 2.0)
+        if self.mark is not None:
+            m = _copy(self.mark, self.used[2])
+            m.rotation_euler = (turn, 0.0, 0.0)
+            m.location = (cx, cy, -self.RADIUS + 2.0)
+
+
+class Key:
+    """White (42 x 325) or black (23 x 180) key centred on (cx, cy)."""
+
+    def __init__(self, black):
+        if black:
+            m = S.principled("key_black", "#0A0A0B", rough=0.2, coat=0.9)
+            self.up = S.rounded_box("black", 0, 1.0, 21.0, 178.0, 10.0, 1.5, 2.6, m)
+            self.down = S.rounded_box("black_down", 0, 1.0, 21.0, 178.0, 8.0, 1.5, 2.6, m)
+        else:
+            m = S.principled("key_white", "#FFFEFA", rough=0.28, coat=0.5)
+            self.up = S.rounded_box("white", 0, 0, 42.0, 325.0, 14.0, 2.0, 2.2, m)
+            self.down = S.rounded_box("white_down", 0, 0, 42.0, 325.0, 12.0, 2.0, 2.2, m)
+        self.used = [[False], [False]]
+        for o in (self.up, self.down):
+            o.hide_render = o.hide_viewport = True
+
+    def place(self, cx, cy, down=False, z=0.0):
+        o = _copy(self.down if down else self.up, self.used[1 if down else 0])
+        o.hide_render = o.hide_viewport = False
+        o.location = (cx, cy, z)
+
+
+# --- Strips ---------------------------------------------------------------------------------------
+def _strip_scene(frame_w, frame_h, frames, scale, samples, transparent, device):
+    S.reset()
+    S.setup_render(frame_w * scale, frame_h * scale * frames, samples, transparent, device)
+    height = frame_h * frames
+    S.camera(frame_w / 2, height / 2, frame_w, height)
+    S.lights()
+    if transparent:
+        S.shadow_catcher(frame_w / 2, height / 2, frame_w, height)
+    return lambda i: (frame_w / 2, height - (i + 0.5) * frame_h)
+
+
+def knob(alt, scale, out, samples, device):
+    centre = _strip_scene(60, 60, KNOB_FRAMES, scale, samples, True, device)
+    k = Knob(alt)
+    for i in range(KNOB_FRAMES):
+        k.place(*centre(i), -135.0 + 270.0 * i / (KNOB_FRAMES - 1))
+    S.render_to(os.path.join(out, "knob_alt.png" if alt else "knob.png"))
+
+
+def button(scale, out, samples, device):
+    centre = _strip_scene(25, 39, len(BUTTON_STATES), scale, samples, True, device)
+    b = Button()
+    for i, (state, pressed) in enumerate(BUTTON_STATES):
+        b.place(*centre(i), state, pressed)
     S.render_to(os.path.join(out, "button.png"))
 
 
 def wheel(kind, scale, out, samples, device):
+    # Pitch frames go full down -> full up; mod 0 -> max, over 70 degrees. Pushing the wheel away
+    # from the player turns its top surface upwards in the image.
     centre = _strip_scene(36, 189, WHEEL_FRAMES, scale, samples, False, device)
-    well = S.principled("wheel_well", "#0A0A0A", rough=0.7)
-    rubber = S.principled("wheel_rubber", "#1A1A1A", rough=0.75)
-    marker = S.principled("wheel_marker", "#E8E8E4", rough=0.5)
-    radius = 92.0
+    w = Wheel(marker=(kind == "pitch"))
     for i in range(WHEEL_FRAMES):
-        cx, cy = centre(i)
-        S.plane(f"well{i}", cx, cy, 36.0, 189.0, -40.0, well)
-        # Rubber wheel: a ridged cylinder whose axis runs left-right, top surface near z = 0.
-        w = S.cylinder(f"wheel{i}", 0, 0, radius, 30.0, rubber, knurl=72, knurl_depth=1.2)
-        # Rotation: pitch frames go full down -> full up; mod 0 -> max, over 70 degrees. Pushing the
-        # wheel away from the player turns its top surface upwards in the image.
-        turn = math.radians(35.0 - 70.0 * i / (WHEEL_FRAMES - 1))
-        w.rotation_mode = "ZYX"  # spin about the cylinder's own axis first, then lay it along x
-        w.rotation_euler = (0.0, math.radians(90.0), turn)
-        w.location = (cx - 15.0, cy, -radius + 2.0)
-        if kind == "pitch":
-            m = S.rounded_box(f"mark{i}", 0, 0, 30.5, 2.4, 1.0, 0.4, 0.0, marker, z0=radius - 0.6)
-            m.rotation_euler = (turn, 0.0, 0.0)
-            m.location = (cx, cy, -radius + 2.0)
+        w.place(*centre(i), 35.0 - 70.0 * i / (WHEEL_FRAMES - 1))
     S.render_to(os.path.join(out, f"wheel_{kind}.png"))
 
 
 def keys(scale, out, samples, device):
     centre = _strip_scene(42, 325, 2, scale, samples, True, device)
-    white = S.principled("key_white", "#FFFEFA", rough=0.3, coat=0.3)
+    k = Key(black=False)
     for i, down in enumerate((False, True)):
-        cx, cy = centre(i)
-        S.rounded_box(f"white{i}", cx, cy, 42.0, 325.0, 14.0 - (2.0 if down else 0.0), 2.0, 1.6, white)
+        k.place(*centre(i), down)
     S.render_to(os.path.join(out, "key_white.png"))
 
     centre = _strip_scene(23, 180, 2, scale, samples, True, device)
-    black = S.principled("key_black", "#0E0E0E", rough=0.22, coat=0.5)
+    k = Key(black=True)
     for i, down in enumerate((False, True)):
-        cx, cy = centre(i)
-        S.rounded_box(f"black{i}", cx, cy + 1.0, 21.0, 178.0, 10.0 - (2.0 if down else 0.0), 1.5, 1.8, black)
+        k.place(*centre(i), down)
     S.render_to(os.path.join(out, "key_black.png"))
 
 

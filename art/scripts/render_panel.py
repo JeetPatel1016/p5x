@@ -71,6 +71,14 @@ def render(scale, out, samples, device):
     S.setup_render(W * scale, H * scale, samples, False, device)
     S.camera(W / 2, H / 2, W, H)
     S.lights()
+    build()
+    S.render_to(os.path.join(out, "panel.png"))
+
+
+def build():
+    """Everything on the panel image (the lighting lab builds it too, then adds the controls)."""
+    L = S.LAYOUT
+    W, H = L["base"]["w"], L["base"]["h"]
     A = {a["id"]: a for a in L["areas"]}
     centre = lambda a: (a["x"] + a["w"] / 2, H - a["y"] - a["h"] / 2)  # noqa: E731
 
@@ -124,4 +132,3 @@ def render(scale, out, samples, device):
             S.text(f"scale {c['id']} {n['text']}", n["text"], ks["font"], ks["style"], ks["size"],
                    c["x"] + n["dx"], H - (c["y"] + n["dy"]), "center", 0.0, PRINT_Z, ink)
 
-    S.render_to(os.path.join(out, "panel.png"))

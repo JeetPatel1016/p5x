@@ -11,6 +11,8 @@ It uses the components below. Nothing else may be added without the author's app
 | Catch2 | 3.16.0 | BSL-1.0 | Unit tests only; not shipped. | https://github.com/catchorg/Catch2 |
 | Kode Mono (Isa Ozler) | static instances from the variable font | SIL Open Font License 1.1 | Wordmark, subtitle, code-drawn overlays, Debug and Settings windows; embedded in the plugin. License text: `Resources/fonts/KodeMono/OFL.txt`, shipped with the plugin. | https://github.com/isaozler/kode-mono |
 | Monda (Vernon Adams) | static instances from the variable font (Google Fonts `ofl/monda`, upstream commit 13ca3d8) | SIL Open Font License 1.1 | Panel labels, scale numbers and section titles, baked into the rendered panel art; not embedded in the plugin. License text: `Resources/fonts/Monda/OFL.txt`. | https://github.com/googlefonts/mondaFont |
+| Poly Haven "Studio Small 09" HDRI (Sergej Majboroda) | 2K .hdr | CC0 1.0 | Art pipeline only: reflections and ambient light in the Blender renders. Downloaded by `art/scripts/fetch_assets.py` into `build/` (MD5-checked), never committed or shipped. | https://polyhaven.com/a/studio_small_09 |
+| Poly Haven "Rosewood Veneer 1" texture (Jenelle van Heerden) | 2K colour, roughness, normal | CC0 1.0 | Art pipeline only: the wood cheeks and rail, graded towards walnut. Downloaded by `art/scripts/fetch_assets.py` into `build/` (MD5-checked), never committed; baked into the rendered panel art. | https://polyhaven.com/a/rosewood_veneer1 |
 | fontTools | — | MIT | Build-time only, used to make the static Kode Mono and Monda instances. Not shipped. | https://github.com/fonttools/fonttools |
 
 Tools used outside the repo and never linked or shipped:
