@@ -14,7 +14,10 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import style as S  # noqa: E402
 
-PRINT_Z = 0.05
+PRINT_Z = 0.3       # printed ink stands clear of the paint (no coplanar faces)
+WOOD_H = 12.0       # cheeks and rail: 6 mm
+BED_Z = 0.3         # keyboard bed above the panel; the keys stand on it
+WELL_DEPTH = 180.0  # wheel slots: deep enough for a 92 px wheel standing 10 px proud
 TITLE_GAP_PAD = 8.0
 
 
@@ -76,31 +79,37 @@ def render(scale, out, samples, device):
 
 
 def build():
-    """Everything on the panel image (the lighting lab builds it too, then adds the controls)."""
+    """Everything on the panel image (the lighting lab builds it too, then adds the controls).
+    The panel has a slot for each wheel; render_controls.Wheel stands its wheel in the slot."""
     L = S.LAYOUT
     W, H = L["base"]["w"], L["base"]["h"]
     A = {a["id"]: a for a in L["areas"]}
     centre = lambda a: (a["x"] + a["w"] / 2, H - a["y"] - a["h"] / 2)  # noqa: E731
 
-    S.plane("panel", W / 2, H / 2, W, H, 0.0, S.panel_paint())
+    slots = []
+    for i in ("wheel_pitch", "wheel_mod"):
+        a = A[i]
+        slots.append((a["x"], H - a["y"] - a["h"], a["x"] + a["w"], H - a["y"]))
+    S.plane_with_holes("panel", 0.0, 0.0, W, H, slots, 0.0, S.panel_paint())
 
     # Wood: cheeks and the rail, raised blocks with softened edges.
     for i in ("cheek_left", "cheek_right", "wood_rail"):
         cx, cy = centre(A[i])
         wood = S.walnut("x" if i == "wood_rail" else "y")
-        S.rounded_box(i, cx, cy, A[i]["w"], A[i]["h"], 5.9, 1.0, 0.0, wood)  # body: edges and shadow
-        S.grid_top(i + "_top", cx, cy, A[i]["w"] - 1.0, A[i]["h"] - 1.0, 6.0, wood)
+        # Body (sides and shadow; its own top sits just under the gridded top) and the gridded top.
+        S.rounded_box(i, cx, cy, A[i]["w"], A[i]["h"], WOOD_H - 0.5 + S.EMBED, 1.0, 0.0, wood, z0=-S.EMBED)
+        S.grid_top(i + "_top", cx, cy, A[i]["w"] - 1.0, A[i]["h"] - 1.0, WOOD_H, wood)
 
     # Display window, wheel wells, keyboard bed.
     dark_glass = S.principled("display_glass", "#0E0905", rough=0.85)  # matte: the digits are drawn on top
     well = S.principled("well", "#0A0A0A", rough=0.7)
     d = A["preset_display"]
-    S.rounded_box("display_bezel", *centre(d), d["w"] + 6, d["h"] + 6, 0.6, 3.0, 0.4, well)
-    S.rounded_box("display", *centre(d), d["w"], d["h"], 0.8, 2.0, 0.0, dark_glass)
+    S.rounded_box("display_bezel", *centre(d), d["w"] + 6, d["h"] + 6, 0.6 + S.EMBED, 3.0, 0.4, well, z0=-S.EMBED)
+    S.rounded_box("display", *centre(d), d["w"], d["h"], 1.0 + S.EMBED, 2.0, 0.0, dark_glass, z0=-S.EMBED)
     for i in ("wheel_pitch", "wheel_mod"):
-        S.rounded_box(i + "_well", *centre(A[i]), A[i]["w"] + 8, A[i]["h"] + 8, 0.4, 3.0, 0.4, well)
+        S.well(i + "_well", *centre(A[i]), A[i]["w"], A[i]["h"], 4.0, 3.0, 0.6, WELL_DEPTH, well)
     kb = A["keyboard"]
-    S.plane("keyboard_bed", *centre(kb), kb["w"] + 2, kb["h"], 0.02, S.principled("bed", "#0B0B0B", rough=0.8))
+    S.plane("keyboard_bed", *centre(kb), kb["w"] + 2, kb["h"], BED_Z, S.principled("bed", "#0B0B0B", rough=0.8))
 
     ink = S.ink()
 

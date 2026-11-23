@@ -14,6 +14,12 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import style as S  # noqa: E402
 
+E = S.EMBED  # parts resting on a surface start E px inside it: no coplanar faces
+KNOB_SKIRT_H, KNOB_CAP_H = 15.0, 22.0  # 7.5 mm skirt, 11 mm to the top of the cap
+BUTTON_H = 8.0                        # 4 mm
+WHITE_H, BLACK_H = 20.0, 12.0         # white key 10 mm; black key 6 mm above it
+WHEEL_PROUD = 10.0                    # wheel stands 5 mm out of its slot
+
 KNOB_FRAMES, WHEEL_FRAMES = 128, 65
 BUTTON_STATES = [("off", False), ("on", False), ("dim", False), ("off", True), ("on", True), ("dim", True)]
 
@@ -35,10 +41,10 @@ class Knob:
                                  rough=0.36 if alt else 0.28, coat=0.0 if alt else 0.35)
         mark_mat = S.principled("knob_mark_dark" if alt else "knob_mark", "#111111" if alt else "#F2F2EE", rough=0.5)
         # Tall skirt with fine deep knurling and a chamfered top that catches the light; the cap
-        # stands proud with a rounded (domed) edge.
-        self.parts = [S.cylinder("skirt", 0, 0, 18.0, 14.0, skirt_mat, knurl=60, knurl_depth=0.7, bevel=1.6),
-                      S.cylinder("cap", 0, 0, 11.0, 16.0, S.brushed_aluminium(), segments=128, bevel=2.2),
-                      S.strip("mark", 0, 11.9, 0, 16.6, 1.7, 14.03, mark_mat)]
+        # stands proud with a rounded (domed) edge; the pointer is a thin painted line on the skirt.
+        self.parts = [S.cylinder("skirt", 0, 0, 18.0, KNOB_SKIRT_H + E, skirt_mat, z0=-E, knurl=60, knurl_depth=0.7, bevel=1.6),
+                      S.cylinder("cap", 0, 0, 11.0, KNOB_CAP_H + E, S.brushed_aluminium(), z0=-E, segments=128, bevel=2.2),
+                      S.rounded_box("mark", 0, 13.9, 1.7, 4.0, 0.35, 0.3, 0.0, mark_mat, z0=KNOB_SKIRT_H - 0.1)]
         self.used = [[False] for _ in self.parts]
 
     def place(self, cx, cy, angle_deg):
@@ -65,11 +71,10 @@ def _glow_material(name, hex_color, strength):
     emit.inputs["Strength"].default_value = strength
     grad = nt.nodes.new("ShaderNodeTexGradient")
     grad.gradient_type = "SPHERICAL"
-    coord = nt.nodes.new("ShaderNodeTexCoord")
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     scale = nt.nodes.new("ShaderNodeMapping")
     scale.inputs["Scale"].default_value = (1.0 / 4.5, 1.0 / 4.5, 1.0)  # halo radius 4.5 px
-    nt.links.new(coord.outputs["Object"], scale.inputs["Vector"])
+    nt.links.new(S.px_coords(nt), scale.inputs["Vector"])
     nt.links.new(scale.outputs["Vector"], grad.inputs["Vector"])
     nt.links.new(grad.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], mix.inputs["Fac"])
@@ -99,16 +104,17 @@ class Button:
         # Prototypes in frame coordinates (origin = control centre; the cap is 25 x 36, its top 2 px
         # below the frame top; the LED 9 px below it).
         self.proto = {
-            "cap": S.rounded_box("cap", 0, 19.5 - 20.0, 25.0, 36.0, 6.0, 2.0, 1.4, cap),
-            "cap_pressed": S.rounded_box("cap_pressed", 0, 19.5 - 20.0, 25.0, 36.0, 5.0, 2.0, 1.4, cap_pressed),
-            "inset": S.rounded_box("inset", 0, 19.5 - 26.5, 19.0, 17.0, 6.02, 1.0, 0.6, inset),
-            "lens": S.cylinder("lens", 0, 19.5 - 9.0, 2.6, 7.3, lens, segments=48, bevel=1.2),
+            "cap": S.rounded_box("cap", 0, 19.5 - 20.0, 25.0, 36.0, BUTTON_H + E, 2.0, 1.4, cap, z0=-E),
+            "cap_pressed": S.rounded_box("cap_pressed", 0, 19.5 - 20.0, 25.0, 36.0, BUTTON_H - 1.0 + E, 2.0, 1.4, cap_pressed, z0=-E),
+            # A textured pad standing 0.2 px proud of the cap top.
+            "inset": S.rounded_box("inset", 0, 19.5 - 26.5, 19.0, 17.0, BUTTON_H + 0.2, 1.0, 0.6, inset),
+            "lens": S.cylinder("lens", 0, 19.5 - 9.0, 2.6, BUTTON_H + 1.3, lens, segments=48, bevel=1.2),
         }
         for state in ("off", "on", "dim"):
-            self.proto["led_" + state] = S.cylinder("led_" + state, 0, 19.5 - 9.0, 2.0, 6.6, led[state], segments=32, bevel=0.5)
+            self.proto["led_" + state] = S.cylinder("led_" + state, 0, 19.5 - 9.0, 2.0, BUTTON_H + 0.6, led[state], segments=32, bevel=0.5)
         for state, mat in glow.items():
             g = S.plane("glow_" + state, 0.0, 0.0, 9.0, 9.0, 0.0, mat)
-            g.location = (0.0, 19.5 - 9.0, 6.7)
+            g.location = (0.0, 19.5 - 9.0, BUTTON_H + 0.7)
             self.proto["glow_" + state] = g
         self.used = {k: [False] for k in self.proto}
         for k, o in self.proto.items():  # prototypes stay hidden until placed
@@ -128,14 +134,20 @@ class Button:
 
 
 class Wheel:
-    """36 x 189 wheel centred on (cx, cy) with its dark well. turn_deg: +35 = full down … −35 = full up."""
+    """36 x 189 wheel centred on (cx, cy), standing WHEEL_PROUD out of its slot in the panel.
+    turn_deg: +35 = full down … −35 = full up. The panel (render_panel.build) cuts the slot and
+    builds its well; strips render without the panel, so they build the same well themselves."""
 
     RADIUS = 92.0
 
-    def __init__(self, marker):
-        well = S.principled("wheel_well", "#0A0A0A", rough=0.7)
+    def __init__(self, marker, own_well=True):
+        import render_panel
+        well = S.principled("well", "#0A0A0A", rough=0.7)
         rubber = S.principled("wheel_rubber", "#1A1A1A", rough=0.75)
-        self.well = S.plane("well", 0.0, 0.0, 36.0, 189.0, 0.0, well)
+        self.well = None
+        if own_well:
+            self.well = S.well("well", 0.0, 0.0, 36.0, 189.0, 4.0, 3.0, 0.6, render_panel.WELL_DEPTH, well)
+            self.well.hide_render = self.well.hide_viewport = True
         self.tube = S.cylinder("wheel", 0, 0, self.RADIUS, 30.0, rubber, knurl=72, knurl_depth=1.2, caps=False)
         self.mark = None
         if marker:
@@ -143,32 +155,35 @@ class Wheel:
                                       S.principled("wheel_marker", "#E8E8E4", rough=0.5), z0=self.RADIUS - 0.6)
         self.used = [[False], [False], [False]]
 
-    def place(self, cx, cy, turn_deg, well_z=-200.0):
+    def place(self, cx, cy, turn_deg):
         turn = math.radians(turn_deg)
-        w = _copy(self.well, self.used[0])
-        w.location = (cx, cy, well_z)  # the well sits below the wheel: no intersecting geometry
+        if self.well is not None:
+            w = _copy(self.well, self.used[0])
+            w.hide_render = w.hide_viewport = False
+            w.location = (cx, cy, 0.0)
+        axis_z = -self.RADIUS + WHEEL_PROUD
         t = _copy(self.tube, self.used[1])
         t.rotation_mode = "ZYX"  # spin about the tube's own axis first, then lay it along x
         t.rotation_euler = (0.0, math.radians(90.0), turn)
-        t.location = (cx - 15.0, cy, -self.RADIUS + 2.0)
+        t.location = (cx - 15.0, cy, axis_z)
         if self.mark is not None:
             m = _copy(self.mark, self.used[2])
             m.rotation_euler = (turn, 0.0, 0.0)
-            m.location = (cx, cy, -self.RADIUS + 2.0)
+            m.location = (cx, cy, axis_z)
 
 
 class Key:
-    """White (42 x 325) or black (23 x 180) key centred on (cx, cy)."""
+    """White (42 x 325) or black (23 x 180) key centred on (cx, cy), standing on z."""
 
     def __init__(self, black):
         if black:
             m = S.principled("key_black", "#0A0A0B", rough=0.2, coat=0.9)
-            self.up = S.rounded_box("black", 0, 1.0, 21.0, 178.0, 10.0, 1.5, 2.6, m)
-            self.down = S.rounded_box("black_down", 0, 1.0, 21.0, 178.0, 8.0, 1.5, 2.6, m)
+            self.up = S.rounded_box("black", 0, 1.0, 21.0, 178.0, BLACK_H + E, 1.5, 2.6, m, z0=-E)
+            self.down = S.rounded_box("black_down", 0, 1.0, 21.0, 178.0, BLACK_H - 2.0 + E, 1.5, 2.6, m, z0=-E)
         else:
             m = S.principled("key_white", "#FFFEFA", rough=0.28, coat=0.5)
-            self.up = S.rounded_box("white", 0, 0, 42.0, 325.0, 14.0, 2.0, 2.2, m)
-            self.down = S.rounded_box("white_down", 0, 0, 42.0, 325.0, 12.0, 2.0, 2.2, m)
+            self.up = S.rounded_box("white", 0, 0, 42.0, 325.0, WHITE_H + E, 2.0, 2.2, m, z0=-E)
+            self.down = S.rounded_box("white_down", 0, 0, 42.0, 325.0, WHITE_H - 2.0 + E, 2.0, 2.2, m, z0=-E)
         self.used = [[False], [False]]
         for o in (self.up, self.down):
             o.hide_render = o.hide_viewport = True

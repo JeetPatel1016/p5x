@@ -2,9 +2,11 @@
 #
 # Shared Blender setup for the art pipeline (13-art-pipeline.md § Blender setup): scene reset,
 # render settings, orthographic top-down camera, the common lights, materials from art/style.json,
-# and small geometry helpers. One Blender unit = one base (1x) pixel; layout y runs downwards, so
-# objects go to (x, H - y). Every asset uses the same sun lights, so separate renders composite as
-# one object at any size.
+# and small geometry helpers. Builders work in base (1x) pixels; layout y runs downwards, so objects
+# go to (x, H - y). Before rendering or saving, to_real_size() scales the finished scene to real
+# size (MM_PER_PX), so Blender shows a ~1 m instrument with real-sized knobs and keys. Textures read
+# object coordinates through px_coords(), so they keep their pixel-space scales. Every asset uses the
+# same sun lights, so separate renders composite as one object at any size.
 
 import json
 import math
@@ -19,6 +21,9 @@ LAYOUT = json.load(open(os.path.join(ROOT, "art", "layout.json"), encoding="utf-
 LIGHTING_PATH = os.path.join(ROOT, "art", "lighting.json")
 LIGHTING = json.load(open(LIGHTING_PATH, encoding="utf-8"))
 SEED = 1
+MM_PER_PX = 0.5          # 45 px key pitch -> 22.5 mm (a real keyboard: 23.5 mm)
+UNIT = MM_PER_PX / 1000  # metres per base pixel
+EMBED = 0.2              # px: parts resting on a surface start this far inside it, so no faces are coplanar
 
 
 # --- Scene ---------------------------------------------------------------------------------------
@@ -128,7 +133,31 @@ def lights():
         bpy.context.scene.collection.objects.link(o)
 
 
-def render_to(path):
+def to_real_size():
+    """Scale the finished scene from pixels to metres: mesh data (each shared mesh once), text,
+    object positions and the camera. Sun lights and the HDRI don't depend on scale."""
+    from mathutils import Matrix
+    m, done = Matrix.Scale(UNIT, 4), set()
+    for o in bpy.data.objects:
+        if o.type == "LIGHT":
+            continue
+        if o.type == "MESH" and o.data.name not in done:
+            o.data.transform(m)
+            done.add(o.data.name)
+        elif o.type == "FONT":
+            o.scale = (UNIT, UNIT, UNIT)
+        elif o.type == "CAMERA":
+            o.data.ortho_scale *= UNIT
+            o.data.clip_start *= UNIT
+            o.data.clip_end *= UNIT
+        o.location = o.location * UNIT
+    us = bpy.context.scene.unit_settings
+    us.system, us.length_unit = "METRIC", "MILLIMETERS"
+
+
+def render_to(path, scaled=False):
+    if not scaled:
+        to_real_size()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.context.scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
@@ -184,6 +213,23 @@ def principled(name, color, rough=0.5, metal=0.0, coat=0.0, aniso=0.0, emission=
     return m
 
 
+def px_coords(nt):
+    """Object coordinates in base pixels (the scene is in metres after to_real_size())."""
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    to_px = nt.nodes.new("ShaderNodeMapping")
+    to_px.inputs["Scale"].default_value = (1.0 / UNIT,) * 3
+    nt.links.new(coord.outputs["Object"], to_px.inputs["Vector"])
+    return to_px.outputs["Vector"]
+
+
+def bump(nt, strength):
+    """Bump node whose height is in base pixels."""
+    b = nt.nodes.new("ShaderNodeBump")
+    b.inputs["Strength"].default_value = strength
+    b.inputs["Distance"].default_value = UNIT
+    return b
+
+
 def no_light_sampling(m):
     """Glowing LEDs light nothing around them; sampling them as lights made renders differ between runs."""
     if hasattr(m, "cycles") and hasattr(m.cycles, "emission_sampling"):
@@ -206,12 +252,10 @@ def brushed_aluminium(name="aluminium"):
     rings.wave_type = "RINGS"
     rings.inputs["Scale"].default_value = 0.9
     rings.inputs["Distortion"].default_value = 0.6
-    coord = nt.nodes.new("ShaderNodeTexCoord")
-    nt.links.new(coord.outputs["Object"], rings.inputs["Vector"])
-    bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.04
-    nt.links.new(rings.outputs["Fac"], bump.inputs["Height"])
-    nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
+    nt.links.new(px_coords(nt), rings.inputs["Vector"])
+    b = bump(nt, 0.04)
+    nt.links.new(rings.outputs["Fac"], b.inputs["Height"])
+    nt.links.new(b.outputs["Normal"], p.inputs["Normal"])
     return m
 
 
@@ -222,15 +266,15 @@ def panel_paint():
     m = principled("panel", STYLE["panel"]["color"], rough=0.42)
     nt = m.node_tree
     p = nt.nodes["Principled BSDF"]
-    coord = nt.nodes.new("ShaderNodeTexCoord")
+    coord = px_coords(nt)
     # Orange peel.
     peel = nt.nodes.new("ShaderNodeTexNoise")
-    peel.inputs["Scale"].default_value = 0.9
+    peel.inputs["Scale"].default_value = 0.25  # ~4 px dimples
+    nt.links.new(coord, peel.inputs["Vector"])
     peel.inputs["Detail"].default_value = 4.0
-    bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.03
-    nt.links.new(peel.outputs["Fac"], bump.inputs["Height"])
-    nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
+    b = bump(nt, 0.03)
+    nt.links.new(peel.outputs["Fac"], b.inputs["Height"])
+    nt.links.new(b.outputs["Normal"], p.inputs["Normal"])
     # Roughness: broad unevenness plus fine scuffs (noise stretched into short streaks).
     broad = nt.nodes.new("ShaderNodeTexNoise")
     broad.inputs["Scale"].default_value = 0.004
@@ -244,8 +288,8 @@ def panel_paint():
     scuff_ramp = nt.nodes.new("ShaderNodeValToRGB")
     scuff_ramp.color_ramp.elements[0].position = 0.62
     scuff_ramp.color_ramp.elements[1].position = 0.7
-    nt.links.new(coord.outputs["Object"], broad.inputs["Vector"])
-    nt.links.new(coord.outputs["Object"], stretch.inputs["Vector"])
+    nt.links.new(coord, broad.inputs["Vector"])
+    nt.links.new(coord, stretch.inputs["Vector"])
     nt.links.new(stretch.outputs["Vector"], scuff.inputs["Vector"])
     nt.links.new(scuff.outputs["Fac"], scuff_ramp.inputs["Fac"])
     rough = nt.nodes.new("ShaderNodeMath")
@@ -276,12 +320,11 @@ def walnut(grain="x"):
     m = principled(key, STYLE["cheeks"]["color"], rough=0.5)
     nt = m.node_tree
     p = nt.nodes["Principled BSDF"]
-    coord = nt.nodes.new("ShaderNodeTexCoord")
     mapping = nt.nodes.new("ShaderNodeMapping")
     # One texture tile spans 1600 base pixels; the texture's grain is vertical, so turn it for the rail.
     mapping.inputs["Scale"].default_value = (1.0 / 1600.0, 1.0 / 1600.0, 1.0)
     mapping.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(90.0) if grain == "x" else 0.0)
-    nt.links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+    nt.links.new(px_coords(nt), mapping.inputs["Vector"])
 
     def image(name, colour):
         node = nt.nodes.new("ShaderNodeTexImage")
@@ -362,6 +405,10 @@ def rounded_box(name, cx, cy, w, h, depth, r, bevel, mat, z0=0.0):
     if bevel > 0:
         top_edges = [e for e in bm.edges if all(abs(v.co.z - (z0 + depth)) < 1e-6 for v in e.verts)]
         bmesh.ops.bevel(bm, geom=top_edges, offset=bevel, segments=3, profile=0.5, affect="EDGES")
+    # Fan the big flat n-gons out from their centre: left to the default triangulation they split
+    # into long slivers, and Cycles draws a faint line along the seam (seen across the white keys).
+    bm.normal_update()
+    bmesh.ops.poke(bm, faces=[f for f in bm.faces if abs(f.normal.z) > 0.999 and len(f.verts) > 4])
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -370,6 +417,46 @@ def rounded_box(name, cx, cy, w, h, depth, r, bevel, mat, z0=0.0):
     o = bpy.data.objects.new(name, me)
     me.materials.append(mat)
     return link(o)
+
+
+def plane_with_holes(name, x0, y0, x1, y1, holes, z, mat):
+    """Flat rectangle with rectangular holes (x0, y0, x1, y1), as a grid of quads on every hole edge."""
+    xs = sorted({x0, x1, *[h[0] for h in holes], *[h[2] for h in holes]})
+    ys = sorted({y0, y1, *[h[1] for h in holes], *[h[3] for h in holes]})
+    idx = lambda i, j: j * len(xs) + i  # noqa: E731
+    verts = [(x, y, z) for y in ys for x in xs]
+    faces = []
+    for j in range(len(ys) - 1):
+        for i in range(len(xs) - 1):
+            mx, my = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2
+            if any(h[0] < mx < h[2] and h[1] < my < h[3] for h in holes):
+                continue
+            faces.append((idx(i, j), idx(i + 1, j), idx(i + 1, j + 1), idx(i, j + 1)))
+    return mesh_object(name, verts, faces, mat)
+
+
+def well(name, cx, cy, slot_w, slot_h, rim, r, rim_h, depth, mat):
+    """A slot through the panel: a raised rim (rounded outside, square inside) whose inner walls run
+    down to a floor `depth` below the panel. The panel needs a matching hole (plane_with_holes)."""
+    outer = rounded_rect_points(cx - slot_w / 2 - rim, cy - slot_h / 2 - rim, cx + slot_w / 2 + rim, cy + slot_h / 2 + rim, r)
+    per = len(outer) // 4  # points per corner, corners in rounded_rect_points order
+    x0, y0, x1, y1 = cx - slot_w / 2, cy - slot_h / 2, cx + slot_w / 2, cy + slot_h / 2
+    inner = [(x1, y1), (x0, y1), (x0, y0), (x1, y0)]
+    n = len(outer)
+    verts = ([(x, y, rim_h) for x, y in outer] + [(x, y, -EMBED) for x, y in outer]
+             + [(x, y, rim_h) for x, y in inner] + [(x, y, -depth) for x, y in inner])
+    ot, ob, it, ib = 0, n, 2 * n, 2 * n + 4
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        ci, cj = i // per, j // per
+        faces.append((ot + i, ot + j, it + ci) if ci == cj else (ot + i, ot + j, it + cj, it + ci))
+        faces.append((ot + j, ot + i, ob + i, ob + j))
+    for k in range(4):
+        m = (k + 1) % 4
+        faces.append((it + k, it + m, ib + m, ib + k))
+    faces.append((ib + 3, ib + 2, ib + 1, ib + 0))
+    return mesh_object(name, verts, faces, mat)
 
 
 def grid_top(name, cx, cy, w, h, z, mat, cell=12.0):

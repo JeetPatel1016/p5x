@@ -42,25 +42,39 @@ def build(samples=64):
     for i in ("preset_prev", "preset_next", "preset_save", "debug"):
         a = A[i]
         button.place(a["x"] + a["w"] / 2, H - (a["y"] + a["h"] / 2))
-    pitch, mod = C.Wheel(marker=True), C.Wheel(marker=False)
+    pitch, mod = C.Wheel(marker=True, own_well=False), C.Wheel(marker=False, own_well=False)  # the panel has the wells
     for wheel, i, turn in ((pitch, "wheel_pitch", 0.0), (mod, "wheel_mod", 20.0)):
         a = A[i]
-        wheel.place(a["x"] + a["w"] / 2, H - (a["y"] + a["h"] / 2), turn, well_z=-200.0)
+        wheel.place(a["x"] + a["w"] / 2, H - (a["y"] + a["h"] / 2), turn)
     white, black = C.Key(black=False), C.Key(black=True)
     for k in L["keys"]["white"]:
-        white.place(k["x"] + k["w"] / 2, H - (k["y"] + k["h"] / 2))
-    for k in L["keys"]["black"]:
-        black.place(k["x"] + k["w"] / 2, H - (k["y"] + k["h"] / 2), z=14.0)  # black keys stand on the white ones
+        white.place(k["x"] + k["w"] / 2, H - (k["y"] + k["h"] / 2), z=render_panel.BED_Z)
+    for k in L["keys"]["black"]:  # black keys stand on the white ones (the strips composite them that way)
+        black.place(k["x"] + k["w"] / 2, H - (k["y"] + k["h"] / 2), z=render_panel.BED_Z + C.WHITE_H)
+
+
+def viewport():
+    """Open in camera view with clipping that suits a ~1 m object."""
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type != "VIEW_3D":
+                continue
+            for space in area.spaces:
+                if space.type == "VIEW_3D":
+                    space.clip_start, space.clip_end = 0.001, 100.0
+                    space.region_3d.view_perspective = "CAMERA"
 
 
 def main():
     build()
+    S.to_real_size()
+    viewport()
     os.makedirs(OUT_DIR, exist_ok=True)
     path = os.path.join(OUT_DIR, "P5X-lighting-lab.blend")
     bpy.ops.wm.save_as_mainfile(filepath=path)
     print("P5X art: lighting lab saved ->", path)
     if "--preview" in sys.argv:
-        S.render_to(os.path.join(OUT_DIR, "lab-preview.png"))
+        S.render_to(os.path.join(OUT_DIR, "lab-preview.png"), scaled=True)
         print("P5X art: preview ->", os.path.join(OUT_DIR, "lab-preview.png"))
 
 
