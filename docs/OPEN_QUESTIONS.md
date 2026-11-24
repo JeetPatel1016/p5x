@@ -12,3 +12,4 @@
 | 33 | `bend_range` is a host parameter, so 09 puts it in presets, yet it's set in the Settings dialog next to instance settings. Should presets carry it? | in presets | milestone 6 |
 | 34 | Factory presets: is `Init` one of the 40 (indices 000–039, i.e. 39 patches + Init) or extra? | unspecified | milestone 6 |
 | 35 | Preset file values for Bool and Choice params: "real units" isn't defined for them. Rec.: Bool as 0/1, Choice as the option label (`Half`) | unspecified | milestone 6 |
+| 36 | Art source: the user is hand-modelling the instrument in Blender (scripted meshes were a topological mess). This replaces "all geometry built by code; no hand-edited .blend committed" (13-art-pipeline.md, CLAUDE.md locked decisions). Open: commit the user's .blend as the geometry source (size? Git LFS?), materials applied by script (option A) or in the .blend (option B), and how the determinism test applies | scripts build everything | milestone 5a |
