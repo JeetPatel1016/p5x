@@ -102,6 +102,7 @@ void Filmstrip::draw (juce::Graphics& g, int index, juce::Rectangle<float> dest)
     const bool use2x = image2x.isValid() && g.getInternalContext().getPhysicalPixelScaleFactor() > 1.0f;
     const auto& image = use2x ? image2x : image1x;
     const int s = use2x ? 2 : 1;
+    g.setOpacity (1.0f); // drawImage uses the current colour's alpha
 
     g.drawImage (image, juce::roundToInt (dest.getX()), juce::roundToInt (dest.getY()),
                  juce::roundToInt (dest.getWidth()), juce::roundToInt (dest.getHeight()),

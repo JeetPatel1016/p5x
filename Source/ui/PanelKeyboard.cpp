@@ -48,12 +48,13 @@ void PanelKeyboard::paint (juce::Graphics& g)
 {
     for (const auto& key : keys)
     {
-        const bool down = key.note == mouseNote || processor.isNoteHeld (key.note);
+        const bool down = key.note == mouseNote || processor.isNoteShownDown (key.note);
         (key.black ? images.keyBlack : images.keyWhite).draw (g, down ? 1 : 0, key.bounds);
 
         if (down)
         {
             // Held-key tint (08-ui.md § Components), kept inside the key's top surface.
+            juce::Graphics::ScopedSaveState state (g); // the tint's alpha mustn't carry over to the next key
             g.setColour (colours::accent.withAlpha (key.black ? 0.35f : 0.28f));
             g.fillRoundedRectangle (key.bounds.reduced (key.black ? 1.5f : 1.0f, 1.0f), 2.0f);
         }
@@ -119,7 +120,7 @@ void PanelKeyboard::tick()
     std::array<uint64_t, 2> held {};
 
     for (int note = 0; note < 128; ++note)
-        if (processor.isNoteHeld (note))
+        if (processor.isNoteShownDown (note))
             held[(size_t) (note >> 6)] |= 1ull << (note & 63);
 
     if (held != lastHeld)
@@ -164,6 +165,23 @@ void PanelWheel::setValue (float newValue)
 void PanelWheel::mouseDown (const juce::MouseEvent& e)
 {
     lastY = e.position.y;
+    dragging = true;
+}
+
+void PanelWheel::tick()
+{
+    // Follow the wheels from every source (KeyLab, host) when the mouse isn't holding this one.
+    if (dragging)
+        return;
+
+    const float v = pitch ? processor.getPitchWheelPosition() : processor.getModWheelPosition();
+    const float n = pitch ? (v + 1.0f) * 0.5f : v;
+    const float shown = pitch ? (value + 1.0f) * 0.5f : value;
+
+    if (Filmstrip::frameForValue (n, strip.frames) != Filmstrip::frameForValue (shown, strip.frames))
+        repaint();
+
+    value = v;
 }
 
 void PanelWheel::mouseDrag (const juce::MouseEvent& e)
@@ -175,6 +193,8 @@ void PanelWheel::mouseDrag (const juce::MouseEvent& e)
 
 void PanelWheel::mouseUp (const juce::MouseEvent&)
 {
+    dragging = false;
+
     if (pitch)
         setValue (0.0f); // springs back
 }

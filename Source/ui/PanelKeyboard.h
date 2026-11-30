@@ -61,6 +61,7 @@ public:
     std::unique_ptr<juce::AccessibilityHandler> createAccessibilityHandler() override;
 
     float getValue() const noexcept { return value; } // pitch −1…+1, mod 0…1
+    void tick(); // 30 Hz: follows the processor's wheel position while not dragged
 
 private:
     void setValue (float newValue);
@@ -69,5 +70,6 @@ private:
     const Filmstrip& strip;
     const bool pitch;
     float value = 0.0f, lastY = 0.0f;
+    bool dragging = false;
 };
 } // namespace p5x::ui

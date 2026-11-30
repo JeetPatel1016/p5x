@@ -186,3 +186,34 @@ TEST_CASE ("Debug console and settings dialog build without a window", "[plugin]
         REQUIRE (settings.getHeight() > 0); // plugin build: MIDI and HQ items only
     }
 }
+
+TEST_CASE ("Panel keyboard state: keys stay down while the pedal holds them; wheels follow MIDI", "[plugin][ui]")
+{
+    P5XAudioProcessor p (false);
+    p.prepareToPlay (48000.0, 256);
+    juce::AudioBuffer<float> buffer (2, 256);
+
+    auto send = [&] (std::initializer_list<juce::MidiMessage> messages)
+    {
+        juce::MidiBuffer midi;
+        for (const auto& m : messages)
+            midi.addEvent (m, 0);
+        p.processBlock (buffer, midi);
+    };
+
+    send ({ juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), juce::MidiMessage::noteOn (1, 64, (juce::uint8) 100) });
+    REQUIRE (p.isNoteShownDown (60));
+    REQUIRE_FALSE (p.isNoteShownDown (62)); // only the pressed notes
+
+    send ({ juce::MidiMessage::controllerEvent (1, 64, 127), juce::MidiMessage::noteOff (1, 60) });
+    REQUIRE_FALSE (p.isNoteHeld (60));
+    REQUIRE (p.isNoteShownDown (60)); // the pedal holds it
+
+    send ({ juce::MidiMessage::controllerEvent (1, 64, 0) });
+    REQUIRE_FALSE (p.isNoteShownDown (60));
+    REQUIRE (p.isNoteShownDown (64)); // still held by its key
+
+    send ({ juce::MidiMessage::pitchWheel (1, 16383), juce::MidiMessage::controllerEvent (1, 1, 127) });
+    REQUIRE (p.getPitchWheelPosition() == Catch::Approx (1.0f));
+    REQUIRE (p.getModWheelPosition() == Catch::Approx (1.0f));
+}

@@ -79,6 +79,11 @@ public:
     p5x::debug::TelemetrySnapshot getTelemetry();
     uint32_t getMidiActivityCount() const noexcept { return midiActivity.load (std::memory_order_relaxed); }
     bool isNoteHeld (int note) const noexcept;
+    // Held, or released while the sustain pedal holds it: the panel keyboard shows these down (08-ui.md).
+    bool isNoteShownDown (int note) const noexcept;
+    // Last pitch bend (−1…+1) and mod wheel (0…1) from any source, for the panel wheels.
+    float getPitchWheelPosition() const noexcept { return pitchWheelPosition.load (std::memory_order_relaxed); }
+    float getModWheelPosition() const noexcept { return modWheelPosition.load (std::memory_order_relaxed); }
     const std::deque<p5x::midi::MonitorEvent>& getMonitorHistory() const noexcept { return monitorHistory; }
     uint64_t getMonitorEventCount() const noexcept { return monitorEventCount; }
 
@@ -264,7 +269,8 @@ private:
     // Cross-thread
     juce::AbstractFifo injectFifo { 256 };
     std::array<std::array<uint8_t, 3>, 256> injectBuffer {};
-    std::array<std::atomic<uint64_t>, 2> heldNotes {};
+    std::array<std::atomic<uint64_t>, 2> heldNotes {}, sustainedNotes {};
+    std::atomic<float> pitchWheelPosition { 0.0f }, modWheelPosition { 0.0f };
     std::atomic<uint32_t> midiActivity { 0 };
     std::atomic<bool> panicRequested { false }, testToneRequested { false }, routeInput { false };
     p5x::debug::TripleBuffer<p5x::debug::TelemetrySnapshot> telemetry;

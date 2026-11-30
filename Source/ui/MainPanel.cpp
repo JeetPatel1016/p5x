@@ -374,5 +374,7 @@ void MainPanel::tick()
 
     lastWaiting = waiting;
     keyboard->tick();
+    pitchWheel->tick();
+    modWheel->tick();
 }
 } // namespace p5x::ui
