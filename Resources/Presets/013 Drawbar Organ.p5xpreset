@@ -5,7 +5,7 @@
   <Param id="osc_a_pulse" value="1"/>
   <Param id="osc_a_pw" value="0.5"/>
   <Param id="osc_a_sync" value="0"/>
-  <Param id="osc_b_freq" value="12"/>
+  <Param id="osc_b_freq" value="-5"/>
   <Param id="osc_b_fine" value="0.0"/>
   <Param id="osc_b_saw" value="0"/>
   <Param id="osc_b_tri" value="0"/>

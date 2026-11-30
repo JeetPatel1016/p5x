@@ -16,10 +16,10 @@
   <Param id="mix_osc_a" value="1.0"/>
   <Param id="mix_osc_b" value="0.8"/>
   <Param id="mix_noise" value="0.0"/>
-  <Param id="flt_cutoff" value="2200"/>
+  <Param id="flt_cutoff" value="1300"/>
   <Param id="flt_res" value="0.05"/>
   <Param id="flt_env_amt" value="0.15"/>
-  <Param id="flt_kbd" value="Off"/>
+  <Param id="flt_kbd" value="Full"/>
   <Param id="fenv_attack" value="0.8"/>
   <Param id="fenv_decay" value="1.0"/>
   <Param id="fenv_sustain" value="0.8"/>

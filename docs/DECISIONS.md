@@ -112,3 +112,4 @@ Append-only. Each entry: date · decision · reason. Changing a decision means a
 | 2026-11-30 | Presets are not exposed to the host's program list (`getNumPrograms` stays 1, no JUCE program parameter); they're browsed on the panel and by MIDI Program Change | User; keeps the host parameter list exactly the 50 permanent IDs |
 | 2026-11-30 | Factory patches: Claude designs and names the 39 (OPEN_QUESTIONS #9); the user auditions and renames or drops any before milestone 6 sign-off | User |
 | 2026-11-30 | Test "Processor: program change only when enabled" rewritten for milestone 6: Program Change now loads preset N on the message thread (07-midi.md) instead of only logging it | CLAUDE.md rule 2: tests follow the spec |
+| 2026-11-30 | Factory set approved as designed (Init + 39 in `Resources/Presets/`), with the user's edits: Drawbar Organ Osc B −5 st; Wide Strings filter keyboard Full, cutoff 1300 Hz (closes OPEN_QUESTIONS #9) | User audition, milestone 6 sign-off |
