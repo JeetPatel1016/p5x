@@ -68,7 +68,7 @@ The look is **Direction A "classic studio black"**, reference image `../artwork/
 - Changing `style.json` needs the user's approval and a DECISIONS.md line.
 
 ## Code side
-- `ui/ImageKnob` (filmstrip), `ui/ImageButton4` (4-state), `ui/ImageWheel`, `ui/RealKeyboard`: all read their frames from the loaded strips; no drawing besides the image.
+- `ui/PanelAssets` (layout.json and the strips, loaded once), `ui/PanelControls` (`ImageKnob`, the 6-frame `ImageButton`, `PanelButton`), `ui/PanelKeyboard` (`PanelKeyboard`, `PanelWheel`) and `ui/MainPanel`: controls draw only their frame from the strips; overlays are listed in 08-ui.md § Tech.
 - The @1x/@2x choice and resampling rules are in 08-ui.md § Tech.
 
 ## Tests / acceptance

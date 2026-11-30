@@ -5,37 +5,6 @@
 
 using namespace p5x;
 
-namespace
-{
-constexpr int kWidth = 1280;
-constexpr int kTopBarHeight = 44;
-constexpr int kKeyboardHeight = 120;
-} // namespace
-
-//==================================================================================================
-class P5XAudioProcessorEditor::MidiLed : public juce::Component
-{
-public:
-    void setLit (bool shouldBeLit)
-    {
-        if (lit != shouldBeLit)
-        {
-            lit = shouldBeLit;
-            repaint();
-        }
-    }
-
-    void paint (juce::Graphics& g) override
-    {
-        const auto dot = getLocalBounds().toFloat().withSizeKeepingCentre (10.0f, 10.0f);
-        g.setColour (lit ? ui::colours::accent : ui::colours::ledOff);
-        g.fillEllipse (dot);
-    }
-
-private:
-    bool lit = false;
-};
-
 // A plain top-level window for the Debug console and Settings dialog (flat, code-drawn: 08-ui.md).
 class P5XAudioProcessorEditor::ToolWindow : public juce::DocumentWindow
 {
@@ -61,35 +30,18 @@ private:
 
 //==================================================================================================
 P5XAudioProcessorEditor::P5XAudioProcessorEditor (P5XAudioProcessor& p)
-    : AudioProcessorEditor (&p), processor (p), panel (p), keyboard (p)
+    : AudioProcessorEditor (&p), processor (p), panel (p)
 {
+    // Read the saved scale first: setting resize limits below resizes, and resized() stores the scale.
+    const float scale = juce::jlimit (kMinScale, kMaxScale, processor.getWindowScale());
+
     setLookAndFeel (&lookAndFeel);
     tooltips.setLookAndFeel (&lookAndFeel);
 
-    debugButton.setClickingTogglesState (true);
-    debugButton.setTooltip ("Open the debug console");
-    debugButton.onClick = [this] { setDebugConsoleVisible (debugButton.getToggleState()); };
-    addAndMakeVisible (debugButton);
-
-    settingsButton.setTooltip ("Audio and MIDI settings");
-    settingsButton.onClick = [this] { showSettings(); };
-    addAndMakeVisible (settingsButton);
-
-    midiLed = std::make_unique<MidiLed>();
-    midiLed->setTitle ("MIDI activity");
-    addAndMakeVisible (*midiLed);
-
-    for (auto* label : { &cpuLabel, &learnLabel })
-    {
-        label->setFont (ui::LookAndFeelP5X::font (13.0f));
-        label->setColour (juce::Label::textColourId, ui::colours::label);
-        addAndMakeVisible (*label);
-    }
-
-    learnLabel.setColour (juce::Label::textColourId, ui::colours::accent);
-
+    panel.onSettings = [this] { showSettings(); };
+    panel.onToggleDebug = [this] { setDebugConsoleVisible (consoleWindow == nullptr); };
+    panel.isDebugOpen = [this] { return consoleWindow != nullptr; };
     addAndMakeVisible (panel);
-    addAndMakeVisible (keyboard);
 
     processor.onLearnCommitted = [this] (const midi::MidiLearn::LearnCommit& commit)
     {
@@ -98,8 +50,14 @@ P5XAudioProcessorEditor::P5XAudioProcessorEditor (P5XAudioProcessor& p)
         learnedUntilMs = juce::Time::getMillisecondCounterHiRes() + 2000.0;
     };
 
+    // 50 %–100 % of the base size, fixed aspect ratio (08-ui.md § Tech).
+    const int baseW = panel.getWidth(), baseH = panel.getHeight();
+    setResizable (true, true);
+    setResizeLimits (juce::roundToInt ((float) baseW * kMinScale), juce::roundToInt ((float) baseH * kMinScale), baseW, baseH);
+    getConstrainer()->setFixedAspectRatio ((double) baseW / (double) baseH);
+
     setWantsKeyboardFocus (true);
-    setSize (kWidth, kTopBarHeight + ui::PlaceholderPanel::kPreferredHeight + kKeyboardHeight);
+    setSize (juce::roundToInt ((float) baseW * scale), juce::roundToInt ((float) baseH * scale));
     startTimerHz (30);
 }
 
@@ -115,34 +73,14 @@ P5XAudioProcessorEditor::~P5XAudioProcessorEditor()
 
 void P5XAudioProcessorEditor::paint (juce::Graphics& g)
 {
-    g.fillAll (ui::colours::panelBg);
-
-    auto top = getLocalBounds().removeFromTop (kTopBarHeight);
-    g.setColour (ui::colours::topBar);
-    g.fillRect (top);
-
-    g.setColour (ui::colours::text);
-    g.setFont (ui::LookAndFeelP5X::font (20.0f, true));
-    g.drawText ("P5X", top.removeFromLeft (80).withTrimmedLeft (14), juce::Justification::centredLeft);
+    g.fillAll (ui::colours::panelBg); // only seen for a pixel at the edges while resizing
 }
 
 void P5XAudioProcessorEditor::resized()
 {
-    auto area = getLocalBounds();
-    auto top = area.removeFromTop (kTopBarHeight).reduced (8, 8);
-
-    top.removeFromLeft (80);
-    settingsButton.setBounds (top.removeFromRight (90));
-    top.removeFromRight (6);
-    debugButton.setBounds (top.removeFromRight (80));
-    top.removeFromRight (12);
-    cpuLabel.setBounds (top.removeFromRight (110));
-    midiLed->setBounds (top.removeFromRight (24));
-    top.removeFromRight (8);
-    learnLabel.setBounds (top);
-
-    keyboard.setBounds (area.removeFromBottom (kKeyboardHeight));
-    panel.setBounds (area);
+    const float scale = (float) getWidth() / (float) panel.getWidth();
+    panel.setTransform (juce::AffineTransform::scale (scale));
+    processor.setWindowScale (scale); // saved per instance (09-presets-and-state.md)
 }
 
 bool P5XAudioProcessorEditor::keyPressed (const juce::KeyPress& key)
@@ -161,34 +99,18 @@ bool P5XAudioProcessorEditor::keyPressed (const juce::KeyPress& key)
 void P5XAudioProcessorEditor::timerCallback()
 {
     const double now = juce::Time::getMillisecondCounterHiRes();
-
-    // MIDI LED: 80 ms flash on any incoming MIDI after the channel filter (08-ui.md).
-    if (const auto activity = processor.getMidiActivityCount(); activity != lastMidiActivity)
-    {
-        lastMidiActivity = activity;
-        ledOffAtMs = now + 80.0;
-    }
-
-    midiLed->setLit (now < ledOffAtMs);
-
-    const auto telemetry = processor.getTelemetry();
-    cpuLabel.setText ("CPU " + juce::String (telemetry.cpuPercent, 1) + "%", juce::dontSendNotification);
-
     const int waiting = processor.getMidiLearn().getWaitingParam();
     juce::String status;
 
     if (waiting >= 0)
         status = juce::String (juce::CharPointer_UTF8 ("Waiting for CC\xe2\x80\xa6 \xc2\xb7 "))
                + processor.getParameterByIndex (waiting)->getName (64)
-               + juce::String (juce::CharPointer_UTF8 (" \xc2\xb7 Esc to cancel"));
+               + "\nEsc to cancel";
     else if (now < learnedUntilMs)
         status = learnedText;
 
-    learnLabel.setText (status, juce::dontSendNotification);
+    panel.setLearnStatus (status);
     panel.tick();
-
-    if (consoleWindow == nullptr && debugButton.getToggleState())
-        debugButton.setToggleState (false, juce::dontSendNotification);
 }
 
 void P5XAudioProcessorEditor::setDebugConsoleVisible (bool visible)
@@ -196,7 +118,6 @@ void P5XAudioProcessorEditor::setDebugConsoleVisible (bool visible)
     if (! visible)
     {
         consoleWindow.reset();
-        debugButton.setToggleState (false, juce::dontSendNotification);
         return;
     }
 
@@ -215,7 +136,6 @@ void P5XAudioProcessorEditor::setDebugConsoleVisible (bool visible)
 
     consoleWindow->setVisible (true);
     consoleWindow->toFront (true);
-    debugButton.setToggleState (true, juce::dontSendNotification);
 }
 
 void P5XAudioProcessorEditor::showSettings()

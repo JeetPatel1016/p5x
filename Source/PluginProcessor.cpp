@@ -978,8 +978,7 @@ void P5XAudioProcessor::readSettingsElement (const juce::XmlElement& settings, b
 
     if (includeScale && settings.hasAttribute ("scale"))
     {
-        const auto scale = settings.getDoubleAttribute ("scale", 1.0);
-        windowScale.store ((float) juce::jlimit (0.75, 1.5, std::isfinite (scale) ? scale : 1.0));
+        windowScale.store (clampWindowScale (settings.getDoubleAttribute ("scale", 0.7)));
     }
 }
 

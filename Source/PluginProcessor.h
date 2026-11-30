@@ -11,6 +11,8 @@
 #include "dsp/WheelModSource.h"
 #include "midi/MidiHandler.h"
 #include "midi/MidiLearn.h"
+
+#include <cmath>
 #include "midi/MidiMonitor.h"
 #include "params/ParameterIDs.h"
 
@@ -104,7 +106,10 @@ public:
     void setHqMode (bool on) { hqMode.store (on); }
     bool isProgramChangeEnabled() const noexcept { return programChangeEnabled.load(); }
     void setProgramChangeEnabled (bool on) { programChangeEnabled.store (on); }
+    // Editor scale, 0.5–1.0 of the 2034 x 1021 base, 0.7 for a new instance (08-ui.md § Tech).
     float getWindowScale() const noexcept { return windowScale.load(); }
+    void setWindowScale (float scale) noexcept { windowScale.store (clampWindowScale (scale)); }
+    static float clampWindowScale (double scale) noexcept { return (float) juce::jlimit (0.5, 1.0, std::isfinite (scale) ? scale : 0.7); }
     uint64_t getSeed() const noexcept { return seed.load(); }
 
     // Global files in %APPDATA%/P5X (09-presets-and-state.md).
@@ -268,7 +273,7 @@ private:
     // State-only settings
     std::atomic<int> midiChannel { 0 };
     std::atomic<bool> hqMode { false }, programChangeEnabled { false };
-    std::atomic<float> windowScale { 1.0f };
+    std::atomic<float> windowScale { 0.7f };
     std::atomic<uint64_t> seed { 0 };
     juce::String presetName { "Init" };
     int presetIndex = 0;
