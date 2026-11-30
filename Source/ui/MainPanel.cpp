@@ -184,6 +184,9 @@ MainPanel::MainPanel (P5XAudioProcessor& p)
     makeButton (presetPrev, "Previous preset", "preset_prev");
     makeButton (presetNext, "Next preset", "preset_next");
     makeButton (presetSave, "Save preset", "preset_save");
+    presetPrev->onClick = [this] { processor.getPresetManager().previous(); };
+    presetNext->onClick = [this] { processor.getPresetManager().next(); };
+    presetSave->onClick = [this] { savePreset(); };
     makeButton (debugButton, "Debug console", "debug");
     debugButton->onClick = [this] { if (onToggleDebug) onToggleDebug(); };
     debugButton->isLit = [this] { return isDebugOpen != nullptr && isDebugOpen(); };
@@ -213,6 +216,61 @@ MainPanel::MainPanel (P5XAudioProcessor& p)
 }
 
 MainPanel::~MainPanel() = default;
+
+void MainPanel::savePreset()
+{
+    // Save prompts for a name and writes a user preset (09 § Preset list). Factory presets are never
+    // overwritten: saving from one makes a new user preset.
+    auto& presets = processor.getPresetManager();
+    dialog = std::make_unique<juce::AlertWindow> ("Save preset", "Name for the new user preset:", juce::MessageBoxIconType::NoIcon);
+    dialog->addTextEditor ("name", presets.getCurrentName(), {});
+    dialog->addButton ("Save", 1, juce::KeyPress (juce::KeyPress::returnKey));
+    dialog->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    dialog->enterModalState (true, juce::ModalCallbackFunction::create ([safe = SafePointer<MainPanel> (this)] (int result)
+    {
+        if (safe == nullptr || safe->dialog == nullptr)
+            return;
+
+        const auto name = safe->dialog->getTextEditorContents ("name");
+        safe->dialog.reset();
+
+        if (result != 1)
+            return;
+
+        switch (safe->processor.getPresetManager().saveUserPreset (name, false))
+        {
+            case presets::PresetManager::SaveResult::exists:
+                safe->askToReplace (name);
+                break;
+            case presets::PresetManager::SaveResult::invalidName:
+                juce::AlertWindow::showAsync (juce::MessageBoxOptions().withTitle ("Save preset").withMessage ("That name can't be used for a file.").withButton ("OK"), nullptr);
+                break;
+            case presets::PresetManager::SaveResult::failed:
+                juce::AlertWindow::showAsync (juce::MessageBoxOptions().withTitle ("Save preset").withMessage ("Couldn't write the preset file.").withButton ("OK"), nullptr);
+                break;
+            case presets::PresetManager::SaveResult::saved:
+                P5X_LOG (Info, State, safe->processor.getInstanceId(), "Preset saved: %s", safe->processor.getPresetManager().getCurrentName().toRawUTF8());
+                break;
+        }
+    }), false);
+}
+
+void MainPanel::askToReplace (const juce::String& name)
+{
+    // Overwriting an existing user preset asks for confirmation (09 § Preset list).
+    juce::AlertWindow::showAsync (juce::MessageBoxOptions()
+                                      .withIconType (juce::MessageBoxIconType::QuestionIcon)
+                                      .withTitle ("Replace preset?")
+                                      .withMessage ("A user preset named \"" + presets::PresetManager::sanitiseName (name) + "\" already exists. Replace it?")
+                                      .withButton ("Replace")
+                                      .withButton ("Cancel"),
+                                  [safe = SafePointer<MainPanel> (this), name] (int result)
+                                  {
+                                      if (safe != nullptr && result == 1
+                                          && safe->processor.getPresetManager().saveUserPreset (name, true) == presets::PresetManager::SaveResult::saved)
+                                          P5X_LOG (Info, State, safe->processor.getInstanceId(), "Preset replaced: %s", name.toRawUTF8());
+                                  });
+}
 
 juce::Rectangle<float> MainPanel::area (const char* id) const
 {
@@ -266,23 +324,24 @@ void MainPanel::paint (juce::Graphics& g)
 
 void MainPanel::drawPresetDisplay (juce::Graphics& g) const
 {
-    // 3-digit 7-segment readout drawn in code (08-ui.md § Preset display). Presets arrive in
-    // milestone 6; until then the panel always holds the Init sound, preset 000.
-    const int number = 0;
-    const juce::String name = "Init";
+    // 3-digit 7-segment readout drawn in code (08-ui.md § Preset display); "---" when the current
+    // preset's name isn't in the list (e.g. a project saved with a user preset that's gone).
+    const auto& presets = processor.getPresetManager();
+    const int number = presets.getCurrentIndex();
+    const juce::String name = presets.getCurrentName() + (presets.isEdited() ? " *" : "");
 
     const auto window = area ("preset_display").reduced (14.0f, 10.0f);
     const float cellW = window.getWidth() / 3.0f;
 
     for (int d = 0; d < 3; ++d)
     {
-        const int digit = (number / (d == 0 ? 100 : d == 1 ? 10 : 1)) % 10;
+        const int digit = number < 0 ? -1 : (number / (d == 0 ? 100 : d == 1 ? 10 : 1)) % 10;
         const auto cell = juce::Rectangle<float> (window.getX() + cellW * (float) d, window.getY(), cellW, window.getHeight())
                               .reduced (cellW * 0.12f, 0.0f);
 
         for (int s = 0; s < 7; ++s)
         {
-            const bool lit = (kDigitSegments[digit] >> s) & 1;
+            const bool lit = digit < 0 ? s == 6 : ((kDigitSegments[digit] >> s) & 1); // "-" for no number
             const auto path = segment (s, cell);
 
             if (lit)
@@ -358,6 +417,15 @@ void MainPanel::tick()
 
     if (voicesButton != nullptr)
         repaint (voicesButton->getBounds().translated (voicesButton->getWidth() + 2, 0).withWidth (30));
+
+    const auto& presets = processor.getPresetManager();
+
+    if (auto shown = juce::String (presets.getCurrentIndex()) + presets.getCurrentName() + (presets.isEdited() ? "*" : "");
+        shown != shownPreset)
+    {
+        shownPreset = shown;
+        repaint (area ("preset_display").getUnion (area ("preset_name")).expanded (4.0f).getSmallestIntegerContainer());
+    }
 
     if (const bool open = isDebugOpen != nullptr && isDebugOpen(); open != debugWasOpen)
     {

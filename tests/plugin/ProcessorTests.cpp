@@ -276,7 +276,9 @@ TEST_CASE ("Processor: program change only when enabled", "[plugin][processor]")
 
     f.processor.setProgramChangeEnabled (true);
     process (f.processor, kBlock, { { MidiMessage::programChange (1, 3), 0 } });
-    REQUIRE (containsLine (logLines (f.processor, f.logPosition), "INFO Program change 3 received"));
+    f.processor.serviceMessageThread(); // the preset loads on the message thread (07-midi.md)
+    REQUIRE (containsLine (logLines (f.processor, f.logPosition), "INFO Program change 3: "));
+    REQUIRE (f.processor.getPresetManager().getCurrentIndex() == 3);
 }
 
 TEST_CASE ("Processor: test tone is a 440 Hz sine at -12 dBFS", "[plugin][processor]")

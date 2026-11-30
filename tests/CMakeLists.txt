@@ -61,7 +61,8 @@ set(PLUGIN_TEST_SOURCES
     plugin/ProcessorTests.cpp
     plugin/RobustnessTests.cpp
     plugin/ComputerKeyboardTests.cpp
-    plugin/EditorTests.cpp)
+    plugin/EditorTests.cpp
+    plugin/PresetTests.cpp)
 
 add_executable(p5x_plugin_tests ${SUPPORT_SOURCES} ${PLUGIN_TEST_SOURCES})
 target_include_directories(p5x_plugin_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${juce_SOURCE_DIR}/modules")

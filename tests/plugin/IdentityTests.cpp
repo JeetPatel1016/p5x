@@ -13,7 +13,7 @@ TEST_CASE ("Identity: vendor, name, version and codes", "[plugin][identity]")
 {
     REQUIRE (juce::String (JucePlugin_Manufacturer) == "Jeet Patel");
     REQUIRE (juce::String (JucePlugin_Name) == "P5X");
-    REQUIRE (juce::String (JucePlugin_VersionString) == "0.5.0");
+    REQUIRE (juce::String (JucePlugin_VersionString) == "0.6.0");
     REQUIRE (JucePlugin_ManufacturerCode == 0x4a74506c); // 'JtPl'
     REQUIRE (JucePlugin_PluginCode == 0x50357853);       // 'P5xS'
     REQUIRE (juce::String (P5X_STRINGIFY (JucePlugin_CFBundleIdentifier)) == "com.jeetpatel.p5x");
@@ -37,6 +37,8 @@ TEST_CASE ("Identity: the processor reports the same", "[plugin][identity]")
 
 TEST_CASE ("Tests keep global files out of the user's AppData", "[plugin][identity]")
 {
-    const juce::File expected (P5X_TEST_DATA_DIR);
-    REQUIRE (p5x::paths::appDataDir() == expected);
+    // One scratch folder per test process, inside the test data folder (support/TestEnvironment.cpp).
+    const juce::File scratch (P5X_TEST_DATA_DIR);
+    REQUIRE (p5x::paths::appDataDir().isAChildOf (scratch));
+    REQUIRE_FALSE (p5x::paths::appDataDir().isAChildOf (juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)));
 }

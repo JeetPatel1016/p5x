@@ -94,6 +94,10 @@ P5XAudioProcessor::P5XAudioProcessor (bool withInputBus)
         params[i]->addListener (this);
     }
 
+    presetManager = std::make_unique<presets::PresetManager> (
+        std::vector<juce::RangedAudioParameter*> (params.begin(), params.end()),
+        [this] { midiLearn.armAllPickups(); }); // a preset load re-arms CC pickups (07-midi.md § Takeover)
+
     using namespace params::id;
     auto at = [this] (const char* id) { return getParameterIndex (id); };
     idx = { at (oscAFreq), at (oscASaw), at (oscAPulse), at (oscAPw), at (oscASync),
@@ -886,15 +890,22 @@ void P5XAudioProcessor::controlChange (int cc, int value)
 
 void P5XAudioProcessor::programChange (int program)
 {
+    // Loads preset N on the message thread (07-midi.md); the audio thread never loads presets.
     if (programChangeEnabled.load (std::memory_order_relaxed))
-        P5X_LOG (Info, Midi, instanceId, "Program change %d received (presets arrive in milestone 6)", program);
+        pendingProgram.store (program, std::memory_order_relaxed);
 }
 
 //==================================================================================================
 void P5XAudioProcessor::parameterValueChanged (int parameterIndex, float newValue)
 {
     if (parameterIndex >= 0 && parameterIndex < params::kNumParameters)
+    {
         midiLearn.parameterChangedExternally (parameterIndex, newValue);
+
+        // Edited flag (09 § Preset list): any change after a load, except the bend range (not in presets).
+        if (presetManager != nullptr && parameterIndex != idx.bendRange)
+            presetManager->markEdited();
+    }
 }
 
 void P5XAudioProcessor::serviceMessageThread()
@@ -925,6 +936,16 @@ void P5XAudioProcessor::serviceMessageThread()
         p->setValueNotifyingHost (update.value);
         p->endChangeGesture();
         midiLearn.hostUpdateApplied (update.paramIndex);
+    }
+
+    if (const int program = pendingProgram.exchange (-1, std::memory_order_relaxed); program >= 0)
+    {
+        presetManager->refreshUserPresets();
+
+        if (presetManager->load (program))
+            P5X_LOG (Info, State, instanceId, "Program change %d: %s", program, presetManager->getCurrentName().toRawUTF8());
+        else
+            P5X_LOG (Warn, State, instanceId, "Program change %d: no such preset", program);
     }
 
     midi::MonitorEvent event;
@@ -1053,12 +1074,14 @@ void P5XAudioProcessor::clearMidiMap()
 
 void P5XAudioProcessor::resetToDefaults()
 {
-    for (auto* p : params)
-        p->setValueNotifyingHost (p->getDefaultValue());
+    {
+        presets::PresetManager::ScopedApply applying (*presetManager);
 
-    presetName = "Init";
-    presetIndex = 0;
-    presetEdited = false;
+        for (auto* p : params)
+            p->setValueNotifyingHost (p->getDefaultValue());
+    }
+
+    presetManager->resetToInit();
     midiLearn.armAllPickups();
 }
 
@@ -1071,9 +1094,9 @@ void P5XAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
         root.addChildElement (parameters.release());
 
     auto* preset = root.createNewChildElement ("Preset");
-    preset->setAttribute ("name", presetName);
-    preset->setAttribute ("index", presetIndex);
-    preset->setAttribute ("edited", presetEdited ? 1 : 0);
+    preset->setAttribute ("name", presetManager->getCurrentName());
+    preset->setAttribute ("index", presetManager->getCurrentIndex());
+    preset->setAttribute ("edited", presetManager->isEdited() ? 1 : 0);
 
     root.addChildElement (midiLearn.createXml().release());
     root.addChildElement (createSettingsElement (true).release());
@@ -1110,6 +1133,7 @@ void P5XAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
                  version, kStateVersion);
 
     const auto* parameters = xml->getChildByName (apvts.state.getType());
+    presets::PresetManager::ScopedApply applying (*presetManager); // restoring isn't an edit
 
     for (size_t i = 0; i < params.size(); ++i)
     {
@@ -1138,11 +1162,10 @@ void P5XAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
     }
 
     if (const auto* preset = xml->getChildByName ("Preset"))
-    {
-        presetName = preset->getStringAttribute ("name", "Init").substring (0, 64);
-        presetIndex = juce::jmax (0, preset->getIntAttribute ("index", 0));
-        presetEdited = preset->getBoolAttribute ("edited", false);
-    }
+        presetManager->restore (preset->getStringAttribute ("name", "Init").substring (0, 64),
+                                preset->getIntAttribute ("index", 0), preset->getBoolAttribute ("edited", false));
+    else
+        presetManager->resetToInit();
 
     if (const auto* map = xml->getChildByName ("MidiMap"))
         midiLearn.loadXml (*map);
@@ -1160,6 +1183,72 @@ void P5XAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 
     midiLearn.armAllPickups();
     P5X_LOG (Info, State, instanceId, "State loaded (%d MIDI mappings)", midiLearn.getNumMappings());
+}
+
+//==================================================================================================
+// Dump state (10-debug-and-harness.md § Debug console window)
+juce::String P5XAudioProcessor::createStateDump()
+{
+    juce::String text;
+    const auto nl = "\r\n";
+
+    text << "P5X state dump " << juce::Time::getCurrentTime().toISO8601 (true) << nl;
+    text << "Build: version " << JucePlugin_VersionString << ", git " << P5X_GIT_HASH
+#if JUCE_DEBUG
+         << ", Debug"
+#else
+         << ", Release"
+#endif
+         << ", instance " << (int) instanceId << nl << nl;
+
+    text << "[Preset]" << nl << "name=" << presetManager->getCurrentName() << nl
+         << "index=" << presetManager->getCurrentIndex() << nl << "edited=" << (presetManager->isEdited() ? 1 : 0) << nl << nl;
+
+    text << "[Parameters]" << nl;
+
+    for (auto* p : params)
+        text << p->getParameterID() << "=" << juce::String ((double) p->convertFrom0to1 (p->getValue()), 7)
+             << "    ; " << p->getCurrentValueAsText() << " " << p->getLabel() << nl;
+
+    text << nl << "[MidiMap]" << nl;
+
+    for (int cc = 0; cc < midi::MidiLearn::kNumCcs; ++cc)
+        if (const int p = midiLearn.getParamForCc (cc); p >= 0)
+            text << "cc" << cc << "=" << params[(size_t) p]->getParameterID() << nl;
+
+    text << nl << "[Settings]" << nl << "midiChannel=" << midiChannel.load() << nl
+         << "takeover=" << (midiLearn.getTakeover() == midi::Takeover::Jump ? "jump" : "pickup") << nl
+         << "hq=" << (hqMode.load() ? 1 : 0) << nl << "programChange=" << (programChangeEnabled.load() ? 1 : 0) << nl
+         << "scale=" << (double) windowScale.load() << nl << "seed=" << juce::String ((juce::uint64) seed.load()) << nl << nl;
+
+    text << "[Voices]" << nl;
+    const auto t = getTelemetry();
+    static const char* states[] = { "idle", "on", "release", "sustained" };
+
+    for (int i = 0; i < kMaxVoices; ++i)
+    {
+        const auto& v = t.voices[(size_t) i];
+        text << "voice" << (i + 1) << "=" << states[(int) v.state] << " note " << (int) v.note
+             << " vel " << juce::String (v.velocity, 2) << " oscA " << juce::String (v.oscAHz, 1) << " Hz"
+             << " cutoff " << juce::String (v.cutoffHz, 0) << " Hz amp " << juce::String (v.ampLevel, 3) << nl;
+    }
+
+    return text;
+}
+
+juce::File P5XAudioProcessor::dumpState()
+{
+    const auto dir = paths::appDataDir().getChildFile ("dumps");
+    const auto file = dir.getChildFile ("p5x-dump-" + juce::Time::getCurrentTime().formatted ("%Y%m%d-%H%M%S") + ".txt");
+
+    if (dir.createDirectory() && file.replaceWithText (createStateDump()))
+    {
+        P5X_LOG (Info, State, instanceId, "State dumped to %s", file.getFullPathName().toRawUTF8());
+        return file;
+    }
+
+    P5X_LOG (Error, State, instanceId, "Couldn't write the state dump");
+    return {};
 }
 
 //==================================================================================================
