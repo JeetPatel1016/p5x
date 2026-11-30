@@ -38,6 +38,8 @@ private:
     class Gear;
 
     void drawPresetDisplay (juce::Graphics& g) const;
+    void savePreset();
+    void askToReplace (const juce::String& name);
     juce::Rectangle<float> area (const char* id) const;
 
     P5XAudioProcessor& processor;
@@ -58,5 +60,7 @@ private:
     int lastWaiting = -1;
     uint32_t lastMidiActivity = 0;
     double ledOffAtMs = 0.0;
+    juce::String shownPreset; // number, name and edited flag last drawn
+    std::unique_ptr<juce::AlertWindow> dialog;
 };
 } // namespace p5x::ui

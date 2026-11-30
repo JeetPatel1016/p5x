@@ -37,6 +37,8 @@ TEST_CASE ("Identity: the processor reports the same", "[plugin][identity]")
 
 TEST_CASE ("Tests keep global files out of the user's AppData", "[plugin][identity]")
 {
-    const juce::File expected (P5X_TEST_DATA_DIR);
-    REQUIRE (p5x::paths::appDataDir() == expected);
+    // One scratch folder per test process, inside the test data folder (support/TestEnvironment.cpp).
+    const juce::File scratch (P5X_TEST_DATA_DIR);
+    REQUIRE (p5x::paths::appDataDir().isAChildOf (scratch));
+    REQUIRE_FALSE (p5x::paths::appDataDir().isAChildOf (juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)));
 }

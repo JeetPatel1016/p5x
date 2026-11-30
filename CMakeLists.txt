@@ -93,6 +93,9 @@ foreach(image IN LISTS P5X_UI_IMAGES_2X)
     list(APPEND P5X_UI_IMAGES "${copy}")
 endforeach()
 
+# Factory presets (09-presets-and-state.md § Factory presets).
+file(GLOB P5X_FACTORY_PRESETS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Presets/*.p5xpreset")
+
 juce_add_binary_data(p5x_binary
     NAMESPACE P5XBinary
     HEADER_NAME P5XBinaryData.h
@@ -103,7 +106,8 @@ juce_add_binary_data(p5x_binary
         Resources/fonts/KodeMono/KodeMono-Bold.ttf
         Resources/fonts/KodeMono/OFL.txt
         art/layout.json
-        ${P5X_UI_IMAGES})
+        ${P5X_UI_IMAGES}
+        ${P5X_FACTORY_PRESETS})
 
 # Identity: exactly the table in CLAUDE.md. MANUFACTURER_CODE, PLUGIN_CODE and BUNDLE_ID never change.
 # COMPANY_WEBSITE is intentionally left empty for now.
@@ -146,6 +150,8 @@ set(P5X_PLUGIN_SOURCES
     ${SRC}/params/ParameterIDs.h
     ${SRC}/params/ParameterLayout.h
     ${SRC}/params/ParameterLayout.cpp
+    ${SRC}/presets/PresetManager.h
+    ${SRC}/presets/PresetManager.cpp
     ${SRC}/debug/LogService.h
     ${SRC}/debug/LogService.cpp
     ${SRC}/debug/DebugConsole.h

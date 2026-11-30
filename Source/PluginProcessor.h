@@ -15,6 +15,7 @@
 #include <cmath>
 #include "midi/MidiMonitor.h"
 #include "params/ParameterIDs.h"
+#include "presets/PresetManager.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
@@ -116,6 +117,13 @@ public:
     void setWindowScale (float scale) noexcept { windowScale.store (clampWindowScale (scale)); }
     static float clampWindowScale (double scale) noexcept { return (float) juce::jlimit (0.5, 1.0, std::isfinite (scale) ? scale : 0.7); }
     uint64_t getSeed() const noexcept { return seed.load(); }
+
+    // Presets (09-presets-and-state.md): message thread only.
+    p5x::presets::PresetManager& getPresetManager() noexcept { return *presetManager; }
+
+    // Debug console "Dump state" (10-debug-and-harness.md): writes %APPDATA%/P5X/dumps/p5x-dump-<timestamp>.txt.
+    juce::File dumpState();
+    juce::String createStateDump();
 
     // Global files in %APPDATA%/P5X (09-presets-and-state.md).
     void saveSettingsAsDefault();
@@ -281,9 +289,8 @@ private:
     std::atomic<bool> hqMode { false }, programChangeEnabled { false };
     std::atomic<float> windowScale { 0.7f };
     std::atomic<uint64_t> seed { 0 };
-    juce::String presetName { "Init" };
-    int presetIndex = 0;
-    bool presetEdited = false;
+    std::unique_ptr<p5x::presets::PresetManager> presetManager;
+    std::atomic<int> pendingProgram { -1 }; // Program Change from the audio thread, loaded on the message thread
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (P5XAudioProcessor)
 };

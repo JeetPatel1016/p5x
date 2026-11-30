@@ -314,8 +314,9 @@ DebugConsole::DebugConsole (P5XAudioProcessor& p)
     };
     saveButton.onClick = [this] { saveLog(); };
     panicButton.onClick = [this] { processor.panic(); };
+    dumpButton.onClick = [this] { processor.dumpState(); };
 
-    for (auto* b : { &pauseButton, &clearButton, &saveButton, &panicButton })
+    for (auto* b : { &pauseButton, &clearButton, &saveButton, &dumpButton, &panicButton })
         addAndMakeVisible (*b);
 
     const char* names[] = { "ERROR", "WARN", "INFO", "DEBUG" };
@@ -353,9 +354,9 @@ void DebugConsole::resized()
     auto area = getLocalBounds().reduced (8);
     auto header = area.removeFromTop (30);
 
-    for (auto* b : { &pauseButton, &clearButton, &saveButton, &panicButton })
+    for (auto* b : { &pauseButton, &clearButton, &saveButton, &dumpButton, &panicButton })
     {
-        b->setBounds (header.removeFromLeft (b == &saveButton ? 100 : 72));
+        b->setBounds (header.removeFromLeft (b == &saveButton || b == &dumpButton ? 100 : 72));
         header.removeFromLeft (6);
     }
 

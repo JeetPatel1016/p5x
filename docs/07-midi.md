@@ -17,7 +17,7 @@ All events are processed at their sample offset within the block (see 00-archite
 | other CCs | routed through MIDI Learn (below); unmapped CCs are ignored (still shown in the monitor) |
 | Channel Pressure | aftertouch, all voices (05-modulation.md) |
 | Poly Pressure | aftertouch for the voice playing that note |
-| Program Change | only if `program_change_enabled`: loads factory/user preset N (0-based index into the preset list). Loading happens on the message thread via async message; the audio thread never loads presets. Until presets exist (milestone 6) it's parsed and logged only. Most VST3 hosts don't pass Program Change to plugins as MIDI; revisit at milestone 6 |
+| Program Change | only if `program_change_enabled`: loads factory/user preset N (0-based index into the preset list). Loading happens on the message thread via async message; the audio thread never loads presets. Presets aren't exposed as host programs (DECISIONS.md 2026-11-30), so this is the only remote way to change preset; many VST3 hosts don't pass Program Change to plugins as MIDI |
 | Everything else (SysEx, clock, etc.) | ignored |
 
 - **Channel filter:** `midi_channel` 0 = Omni, 1–16 = that channel only. Applies to all messages above.

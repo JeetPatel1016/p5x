@@ -38,7 +38,7 @@ private:
     P5XAudioProcessor& processor;
 
     juce::TextButton pauseButton { "Pause" }, clearButton { "Clear" }, saveButton { "Save log..." },
-        panicButton { "Panic" };
+        dumpButton { "Dump state" }, panicButton { "Panic" };
     std::array<juce::ToggleButton, 4> levelChips; // ERROR, WARN, INFO, DEBUG
 
     juce::TabbedComponent tabs { juce::TabbedButtonBar::TabsAtTop };
