@@ -370,6 +370,8 @@ void P5XAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         pedalDown = false;
         heldNotes[0].store (0);
         heldNotes[1].store (0);
+        sustainedNotes[0].store (0);
+        sustainedNotes[1].store (0);
         P5X_LOG (Info, Engine, instanceId, "Panic");
     }
 
@@ -699,6 +701,16 @@ void P5XAudioProcessor::setHeld (int note, bool held) noexcept
         word.fetch_and (~bit, std::memory_order_relaxed);
 }
 
+bool P5XAudioProcessor::isNoteShownDown (int note) const noexcept
+{
+    if (note < 0 || note > 127)
+        return false;
+
+    const auto i = (size_t) (note >> 6);
+    const auto word = heldNotes[i].load (std::memory_order_relaxed) | sustainedNotes[i].load (std::memory_order_relaxed);
+    return (word >> (note & 63)) & 1u;
+}
+
 bool P5XAudioProcessor::isNoteHeld (int note) const noexcept
 {
     if (note < 0 || note > 127)
@@ -713,6 +725,9 @@ void P5XAudioProcessor::noteOn (int note, int velocity)
 {
     const float velocity01 = (float) velocity / 127.0f;
     setHeld (note, true);
+
+    if (note >= 0 && note < 128)
+        sustainedNotes[(size_t) (note >> 6)].fetch_and (~(1ull << (note & 63)), std::memory_order_relaxed);
 
     if (unisonActive)
     {
@@ -739,6 +754,9 @@ void P5XAudioProcessor::noteOn (int note, int velocity)
 
 void P5XAudioProcessor::noteOff (int note)
 {
+    if (pedalDown && note >= 0 && note < 128 && isNoteHeld (note))
+        sustainedNotes[(size_t) (note >> 6)].fetch_or (1ull << (note & 63), std::memory_order_relaxed);
+
     setHeld (note, false);
 
     if (unisonActive)
@@ -755,6 +773,12 @@ void P5XAudioProcessor::sustainPedal (bool down)
 {
     pedalDown = down;
     allocator.setSustainPedal (down);
+
+    if (! down)
+    {
+        sustainedNotes[0].store (0, std::memory_order_relaxed);
+        sustainedNotes[1].store (0, std::memory_order_relaxed);
+    }
 
     if (unisonActive && ! down)
     {
@@ -782,11 +806,15 @@ void P5XAudioProcessor::allNotesOff()
     pedalDown = false;
     heldNotes[0].store (0);
     heldNotes[1].store (0);
+    sustainedNotes[0].store (0);
+    sustainedNotes[1].store (0);
 }
 
 void P5XAudioProcessor::resetAllControllers()
 {
     modWheelValue = 0.0f;
+    modWheelPosition.store (0.0f, std::memory_order_relaxed);
+    pitchWheelPosition.store (0.0f, std::memory_order_relaxed);
     wheelSmoother.setTarget (0.0f);
     channelPressureSmoother.setTarget (0.0f);
 
@@ -802,12 +830,14 @@ void P5XAudioProcessor::pitchBend (int value14)
 {
     // 14-bit, centred at 8192, scaled to ± bend_range semitones (07-midi.md).
     bendNormalised = value14 >= 8192 ? (float) (value14 - 8192) / 8191.0f : (float) (value14 - 8192) / 8192.0f;
+    pitchWheelPosition.store (bendNormalised, std::memory_order_relaxed);
     bendSmoother.setTarget (bendNormalised * effectiveValue (idx.bendRange));
 }
 
 void P5XAudioProcessor::modWheel (int value)
 {
     modWheelValue = (float) value / 127.0f; // Wheel-Mod amount (05-modulation.md § Wheel-Mod)
+    modWheelPosition.store (modWheelValue, std::memory_order_relaxed);
     wheelSmoother.setTarget (modWheelValue);
 }
 
@@ -978,8 +1008,7 @@ void P5XAudioProcessor::readSettingsElement (const juce::XmlElement& settings, b
 
     if (includeScale && settings.hasAttribute ("scale"))
     {
-        const auto scale = settings.getDoubleAttribute ("scale", 1.0);
-        windowScale.store ((float) juce::jlimit (0.75, 1.5, std::isfinite (scale) ? scale : 1.0));
+        windowScale.store (clampWindowScale (settings.getDoubleAttribute ("scale", 0.7)));
     }
 }
 

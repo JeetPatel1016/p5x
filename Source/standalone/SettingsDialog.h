@@ -12,7 +12,7 @@ class P5XAudioProcessor;
 namespace p5x::standalone
 {
 // Audio/MIDI settings (10-debug-and-harness.md § Standalone test harness). Plain functional layout
-// until the artboard arrives (OPEN_QUESTIONS #15). In the plugin build it shows only the MIDI and
+// (08-ui.md; there is no artboard). In the plugin build it shows only the MIDI and
 // HQ items; the Standalone adds the audio device section and "Route input into filter".
 class SettingsDialog : public juce::Component, private juce::Timer
 {

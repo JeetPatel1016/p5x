@@ -11,6 +11,8 @@
 #include "dsp/WheelModSource.h"
 #include "midi/MidiHandler.h"
 #include "midi/MidiLearn.h"
+
+#include <cmath>
 #include "midi/MidiMonitor.h"
 #include "params/ParameterIDs.h"
 
@@ -77,6 +79,11 @@ public:
     p5x::debug::TelemetrySnapshot getTelemetry();
     uint32_t getMidiActivityCount() const noexcept { return midiActivity.load (std::memory_order_relaxed); }
     bool isNoteHeld (int note) const noexcept;
+    // Held, or released while the sustain pedal holds it: the panel keyboard shows these down (08-ui.md).
+    bool isNoteShownDown (int note) const noexcept;
+    // Last pitch bend (−1…+1) and mod wheel (0…1) from any source, for the panel wheels.
+    float getPitchWheelPosition() const noexcept { return pitchWheelPosition.load (std::memory_order_relaxed); }
+    float getModWheelPosition() const noexcept { return modWheelPosition.load (std::memory_order_relaxed); }
     const std::deque<p5x::midi::MonitorEvent>& getMonitorHistory() const noexcept { return monitorHistory; }
     uint64_t getMonitorEventCount() const noexcept { return monitorEventCount; }
 
@@ -104,7 +111,10 @@ public:
     void setHqMode (bool on) { hqMode.store (on); }
     bool isProgramChangeEnabled() const noexcept { return programChangeEnabled.load(); }
     void setProgramChangeEnabled (bool on) { programChangeEnabled.store (on); }
+    // Editor scale, 0.5–1.0 of the 2034 x 1021 base, 0.7 for a new instance (08-ui.md § Tech).
     float getWindowScale() const noexcept { return windowScale.load(); }
+    void setWindowScale (float scale) noexcept { windowScale.store (clampWindowScale (scale)); }
+    static float clampWindowScale (double scale) noexcept { return (float) juce::jlimit (0.5, 1.0, std::isfinite (scale) ? scale : 0.7); }
     uint64_t getSeed() const noexcept { return seed.load(); }
 
     // Global files in %APPDATA%/P5X (09-presets-and-state.md).
@@ -259,7 +269,8 @@ private:
     // Cross-thread
     juce::AbstractFifo injectFifo { 256 };
     std::array<std::array<uint8_t, 3>, 256> injectBuffer {};
-    std::array<std::atomic<uint64_t>, 2> heldNotes {};
+    std::array<std::atomic<uint64_t>, 2> heldNotes {}, sustainedNotes {};
+    std::atomic<float> pitchWheelPosition { 0.0f }, modWheelPosition { 0.0f };
     std::atomic<uint32_t> midiActivity { 0 };
     std::atomic<bool> panicRequested { false }, testToneRequested { false }, routeInput { false };
     p5x::debug::TripleBuffer<p5x::debug::TelemetrySnapshot> telemetry;
@@ -268,7 +279,7 @@ private:
     // State-only settings
     std::atomic<int> midiChannel { 0 };
     std::atomic<bool> hqMode { false }, programChangeEnabled { false };
-    std::atomic<float> windowScale { 1.0f };
+    std::atomic<float> windowScale { 0.7f };
     std::atomic<uint64_t> seed { 0 };
     juce::String presetName { "Init" };
     int presetIndex = 0;

@@ -1,39 +1,53 @@
 {
-  "_note": "Locked 2026-09-29 from Direction C, reference ../artwork/concepts/direction-3.jpg. Hex values were sampled from that render and are starting points for Blender materials; match the reference by eye. Changing any value needs the user's approval (log in docs/DECISIONS.md).",
-  "reference": "../artwork/concepts/direction-3.jpg",
+  "_note": "Locked 2026-10-23 from Direction A 'Classic studio black', reference ../artwork/concepts/direction-1.jpg (replaces Direction C). Hex values were sampled from that render and are starting points for Blender materials; match the reference by eye. Only the look comes from the reference: controls, labels and positions come from layout.json. 2026-10-24: buttons changed to soft black, knob_alt added (user). Changing any value needs the user's approval (log in docs/DECISIONS.md).",
+  "reference": "../artwork/concepts/direction-1.jpg",
   "panel": {
-    "material": "anodized aluminium, fine bead-blasted matte texture",
-    "color": "#404140",
-    "finish": "matte, very low specular, faint micro-grain",
+    "material": "satin black painted aluminium",
+    "color": "#1B1B1A",
+    "finish": "satin, low specular, very faint orange-peel paint texture",
     "sections": "thin rounded-rectangle outlines (~1.5 px @1x, radius ~8 px) in the print colour; section title sits centred on the top edge, breaking the line"
   },
   "cheeks": {
-    "material": "light oak, straight grain, matte oiled finish, softly rounded edges",
-    "color": "#C09E76"
+    "material": "dark walnut, visible straight grain, oiled finish, softly rounded edges",
+    "color": "#5C3B2A"
   },
   "knob": {
-    "body": "solid machined aluminium, cylindrical, fine vertical knurling on the side",
-    "cap": "satin aluminium top with concentric brushed finish, slight dome",
-    "cap_color": "#ACACAB",
-    "indicator": "black engraved line from centre to edge",
-    "sizes": { "standard": "every knob except Filter Cutoff", "large": "Filter Cutoff only" }
+    "body": "black knurled plastic skirt, cylindrical, fine vertical knurling",
+    "body_color": "#0F0F0F",
+    "cap": "brushed aluminium cap with concentric brushing, slight dome",
+    "cap_color": "#DCDCD8",
+    "indicator": "white line on the skirt from centre to edge",
+    "scale": "printed 0–10 numbers around each knob from 7 o'clock to 5 o'clock (part of the panel render)",
+    "sizes": {
+      "standard": "every knob except Master Tune and Volume (60 x 60 @1x frame)",
+      "alt": "Master Tune and Volume: same shape, lighter skirt"
+    }
   },
   "button": {
-    "cap": "square, whole cap is backlit (no separate LED dot), thin dark bezel",
-    "on_color": "#EEC985",
-    "on_glow": "warm amber, soft bloom just past the cap edge",
-    "off_color": "#1A1A1A",
-    "off": "dark smoked cap, faint reflection, no glow"
+    "cap": "square soft-black (charcoal) cap with a slightly darker inset square, thin dark gap around it; no text",
+    "cap_color": "#2E2D2B",
+    "led": "small round red LED near the top of the cap",
+    "led_on_color": "#FF3B2F",
+    "led_on_glow": "soft red bloom around the LED",
+    "led_dim_color": "#9A1E18",
+    "led_off_color": "#4E060A",
+    "states": "off / dim / on differ only by the LED (dim = Filter Keyboard Half); the pressed states shift and darken the cap slightly"
   },
   "display": {
-    "type": "3-digit red-orange 7-segment LED readout in a small dark recessed window, top centre",
+    "type": "3-digit amber 7-segment LED readout in a small dark recessed window, top centre, with the word PRESET printed above it",
     "segment_color": "#FF8A1F",
     "unlit_segments": "faintly visible"
   },
   "print": {
-    "font": "Kode Mono, UPPERCASE, letter-spacing ~0.05 em: section titles SemiBold ~16 px @1x, control labels Medium ~11 px @1x",
-    "color": "#C8C8C6",
-    "accent": "#EEC985"
+    "font": "Monda for control labels, knob scale numbers and section titles: section titles SemiBold ~16 px @1x, control labels Medium ~11 px @1x, scale numbers Medium ~8 px @1x. Kode Mono for the P5X wordmark (Bold) and subtitle (Medium). UPPERCASE, letter-spacing ~0.05 em",
+    "color": "#F2F2EE",
+    "accent": "#F0A93B"
   },
-  "lighting": "soft studio key from the top left, gentle contact shadows under knobs and buttons"
+  "lighting": "soft studio key from the top left, gentle contact shadows under knobs and buttons",
+  "knob_alt": {
+    "body": "light grey knurled skirt, same shape as the standard knob",
+    "body_color": "#CFCFCB",
+    "cap": "same brushed aluminium cap",
+    "indicator": "black line from centre to edge"
+  }
 }

@@ -2,7 +2,7 @@
 
 cmake_minimum_required(VERSION 3.25)
 
-project(P5X VERSION 0.4.1 LANGUAGES C CXX)
+project(P5X VERSION 0.5.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -82,6 +82,17 @@ target_link_libraries(p5x_debug_core INTERFACE juce::juce_core)
 target_compile_definitions(p5x_debug_core INTERFACE P5X_VERBOSE=$<BOOL:${P5X_VERBOSE}>)
 
 # --------------------------------------------------------------------------------------------------
+# Panel art (13-art-pipeline.md): every @1x PNG, plus each @2x PNG renamed <name>_2x.png when the
+# @2x set exists (DECISIONS.md 2026-11-30: @1x only for now), so BinaryData names stay unique.
+file(GLOB P5X_UI_IMAGES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/ui/1x/*.png")
+file(GLOB P5X_UI_IMAGES_2X CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/ui/2x/*.png")
+foreach(image IN LISTS P5X_UI_IMAGES_2X)
+    get_filename_component(stem "${image}" NAME_WE)
+    set(copy "${CMAKE_CURRENT_BINARY_DIR}/ui2x/${stem}_2x.png")
+    configure_file("${image}" "${copy}" COPYONLY)
+    list(APPEND P5X_UI_IMAGES "${copy}")
+endforeach()
+
 juce_add_binary_data(p5x_binary
     NAMESPACE P5XBinary
     HEADER_NAME P5XBinaryData.h
@@ -90,7 +101,9 @@ juce_add_binary_data(p5x_binary
         Resources/fonts/KodeMono/KodeMono-Medium.ttf
         Resources/fonts/KodeMono/KodeMono-SemiBold.ttf
         Resources/fonts/KodeMono/KodeMono-Bold.ttf
-        Resources/fonts/KodeMono/OFL.txt)
+        Resources/fonts/KodeMono/OFL.txt
+        art/layout.json
+        ${P5X_UI_IMAGES})
 
 # Identity: exactly the table in CLAUDE.md. MANUFACTURER_CODE, PLUGIN_CODE and BUNDLE_ID never change.
 # COMPANY_WEBSITE is intentionally left empty for now.
@@ -139,10 +152,14 @@ set(P5X_PLUGIN_SOURCES
     ${SRC}/debug/DebugConsole.cpp
     ${SRC}/ui/LookAndFeelP5X.h
     ${SRC}/ui/LookAndFeelP5X.cpp
-    ${SRC}/ui/PlaceholderPanel.h
-    ${SRC}/ui/PlaceholderPanel.cpp
-    ${SRC}/ui/OnScreenKeyboard.h
-    ${SRC}/ui/OnScreenKeyboard.cpp
+    ${SRC}/ui/PanelAssets.h
+    ${SRC}/ui/PanelAssets.cpp
+    ${SRC}/ui/PanelControls.h
+    ${SRC}/ui/PanelControls.cpp
+    ${SRC}/ui/PanelKeyboard.h
+    ${SRC}/ui/PanelKeyboard.cpp
+    ${SRC}/ui/MainPanel.h
+    ${SRC}/ui/MainPanel.cpp
     ${SRC}/standalone/StandaloneServices.h
     ${SRC}/standalone/SettingsDialog.h
     ${SRC}/standalone/SettingsDialog.cpp

@@ -3,12 +3,13 @@
 
 #include "PluginProcessor.h"
 #include "ui/LookAndFeelP5X.h"
-#include "ui/OnScreenKeyboard.h"
-#include "ui/PlaceholderPanel.h"
+#include "ui/MainPanel.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-// Milestones 1–4: top strip + placeholder grid + on-screen keyboard (08-ui.md § Placeholder editor).
+// The instrument panel (08-ui.md): MainPanel at base size 2034 x 1021, scaled by an AffineTransform.
+// The window opens at the instance's saved scale (70 % for a new one) and resizes 50 %–100 % with a
+// fixed aspect ratio.
 class P5XAudioProcessorEditor final : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
@@ -22,27 +23,22 @@ public:
     void showSettings();
     void setDebugConsoleVisible (bool visible);
 
+    p5x::ui::MainPanel& getPanel() noexcept { return panel; }
+
+    static constexpr float kMinScale = 0.5f, kMaxScale = 1.0f, kDefaultScale = 0.7f;
+
 private:
-    class MidiLed;
     class ToolWindow;
 
     void timerCallback() override;
 
     P5XAudioProcessor& processor;
     p5x::ui::LookAndFeelP5X lookAndFeel;
-
-    juce::TextButton debugButton { "Debug" }, settingsButton { "Settings" };
-    std::unique_ptr<MidiLed> midiLed;
-    juce::Label cpuLabel, learnLabel;
-
-    p5x::ui::PlaceholderPanel panel;
-    p5x::ui::OnScreenKeyboard keyboard;
+    p5x::ui::MainPanel panel;
     juce::TooltipWindow tooltips { this, 500 };
 
     std::unique_ptr<ToolWindow> consoleWindow, settingsWindow;
 
-    uint32_t lastMidiActivity = 0;
-    double ledOffAtMs = 0.0;
     juce::String learnedText;
     double learnedUntilMs = 0.0;
 };

@@ -16,7 +16,7 @@
 - Written by the audio thread once per block into a triple buffer; read by the UI at 30 Hz.
 
 ## Debug console window
-Toggled by the Debug button (LED lit while open). Available in all builds. Matches the Debug console artboard (not in the repo yet: OPEN_QUESTIONS #15). Parts arrive by milestone: log, MIDI monitor, MIDI map (1); Voices table (a tab) and CPU card (header) (2); Scope (3); Dump state (6). Parts not built yet are hidden, not shown disabled.
+Toggled by the Debug button (LED lit while open). Available in all builds. Plain functional layout in the 08 palette and Kode Mono (no artboard; DECISIONS.md 2026-10-23). Parts arrive by milestone: log, MIDI monitor, MIDI map (1); Voices table (a tab) and CPU card (header) (2); Scope (3); Dump state (6). Parts not built yet are hidden, not shown disabled.
 - **Header buttons:** Pause (freezes views, logging continues), Clear, Save log…, Dump state, Panic.
 - **Log pane:** timestamp, level (colored: INFO blue `#8FB7E0`, WARN accent, ERROR `#E06C5A`, DEBUG dim), text. Level filter chips.
 - **MIDI monitor:** last 200 messages: time, channel, type, data. Shows all incoming messages *before* the channel filter, with channel-filtered messages and out-of-range notes (07-midi.md) dimmed.
