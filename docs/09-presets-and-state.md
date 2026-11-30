@@ -3,7 +3,8 @@
 ## What lives where
 | Data | Preset | Plugin state (DAW project) | Global file |
 |---|---|---|---|
-| All 50 host parameters (`bend_range` in presets is open: OPEN_QUESTIONS #33) | ✓ | ✓ | |
+| All host parameters except `bend_range` | ✓ | ✓ | |
+| `bend_range` (a playing preference, like the MIDI channel) | | ✓ | |
 | Preset name, index, edited flag | | ✓ | |
 | MIDI map | | ✓ | default map (`midi-map.xml`) |
 | `midi_channel`, `takeover_mode`, `hq_mode`, `program_change_enabled` | | ✓ | defaults for new instances (`settings.xml`) |
@@ -35,7 +36,8 @@ Global files live in `%APPDATA%/P5X/`. `settings.xml` is rewritten whenever a se
   ...
 </P5XPreset>
 ```
-- Values in **real units** (Hz, seconds, semitones), so presets stay valid if a range changes later. (Bool/Choice value format: OPEN_QUESTIONS #35.)
+- Values in **real units** (Hz, seconds, semitones), so presets stay valid if a range changes later. Bool params are written `0`/`1`; Choice params as the option label (`value="Half"`), so presets survive reordered options. An unknown label loads as the default.
+- `bend_range` is never written; a preset that contains it (hand-edited) has it ignored, and loading a preset never changes the bend range.
 - Loading: unknown IDs ignored; missing IDs set to default; values clamped to range.
 
 ## Preset list
@@ -48,7 +50,7 @@ Global files live in `%APPDATA%/P5X/`. `settings.xml` is rewritten whenever a se
 
 ## Factory presets (milestone 6)
 - 40 original patches, original names only. Categories: Bass, Brass, Keys, Lead, Pad, Poly, FX, Sync, Poly-Mod.
-- An init patch at index 000 named `Init` with all defaults. (Whether it counts toward the 40: OPEN_QUESTIONS #34.)
+- Index 000 is an init patch named `Init` with all defaults, and it counts toward the 40: `Init` plus 39 designed patches, indices 000–039. User presets start at 040.
 - Stored as `.p5xpreset` files in `Resources/Presets/` and compiled into BinaryData.
 
 ## Tests
