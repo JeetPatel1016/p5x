@@ -1,9 +1,51 @@
 {
-  "_note": "Lighting for every UI render (13-art-pipeline.md § Lighting). Edited by the user in the lighting lab (art/scripts/lighting_lab.py) and read back with art/scripts/read_lighting.py. Only sun lights and the world are allowed: they light every asset identically wherever it sits, so separately rendered knobs, buttons and keys match the panel.",
+  "_note": "Lighting for every UI render (13-art-pipeline.md \u00a7 Lighting). Edited by the user in the lighting lab (art/scripts/lighting_lab.py) and read back with art/scripts/read_lighting.py. Only sun lights and the world are allowed: they light every asset identically wherever it sits, so separately rendered knobs, buttons and keys match the panel.",
   "suns": [
-    { "name": "key", "strength": 3.2, "angle_deg": 6.0, "rotation_deg": [45.0, 0.0, -135.0], "color": [1.0, 1.0, 1.0] },
-    { "name": "fill", "strength": 0.35, "angle_deg": 25.0, "rotation_deg": [60.0, 0.0, 90.0], "color": [1.0, 1.0, 1.0] }
+    {
+      "name": "key",
+      "strength": 4.0,
+      "angle_deg": 3.0,
+      "rotation_deg": [
+        45.0,
+        0.0,
+        -135.0
+      ],
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "fill",
+      "strength": 0.15,
+      "angle_deg": 25.0,
+      "rotation_deg": [
+        60.0,
+        0.0,
+        90.0
+      ],
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
   ],
-  "world": { "hdri": "hdri", "strength": 0.35, "saturation": 0.2, "rotation_deg": [-55.0, 0.0, 135.0] },
-  "view": { "view_transform": "AgX", "look": "AgX - Medium High Contrast", "exposure": 0.0, "gamma": 1.0 }
+  "world": {
+    "hdri": "hdri",
+    "strength": 0.12,
+    "saturation": 0.2,
+    "rotation_deg": [
+      -55.0,
+      0.0,
+      135.0
+    ]
+  },
+  "view": {
+    "view_transform": "AgX",
+    "look": "AgX - High Contrast",
+    "exposure": 0.0,
+    "gamma": 1.0
+  }
 }
