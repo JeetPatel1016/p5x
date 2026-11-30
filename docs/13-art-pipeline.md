@@ -72,7 +72,7 @@ The look is **Direction A "classic studio black"**, reference image `../artwork/
 - The @1x/@2x choice and resampling rules are in 08-ui.md § Tech.
 
 ## Tests / acceptance
-- `render_all.py` is deterministic: two runs produce identical PNG hashes (fixed seed; the HDRI and LEDs aren't importance-sampled as lights; repeated parts are linked copies of one mesh; all PNG text metadata, including Cycles' render timings, is stripped).
+- `render_all.py` is deterministic: two runs give the same images, checked pixel by pixel with `art/scripts/compare_renders.ps1`, which allows at most 1/255 per channel. Cycles itself is bit-identical (fixed seed; the HDRI and LEDs aren't importance-sampled as lights; repeated parts are linked copies of one mesh; all PNG text metadata, including render timings, is stripped), but the OpenImageDenoise pass varies a few pixels by 1/255 between runs (DECISIONS.md 2026-11-30).
 - Filmstrip frame count and dimensions match the table (unit test reads the PNG headers).
 - Layout test above (every param has exactly one control).
 - Manual: knob at 0 / 50 / 100 % lines up with the printed scale; lighting looks consistent between panel, knobs and buttons.
