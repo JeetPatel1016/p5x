@@ -98,7 +98,7 @@ Details and acceptance criteria: `docs/11-testing.md`.
 2. **Core voice:** oscillators, mixer, CEM3320 filter, both envelopes, output stage, 2x oversampling. Debug: Voices panel, CPU meter.
 3. **Modulation:** Poly-Mod, Wheel-Mod, LFO, sync, Osc B Lo Freq. Debug: scope.
 4. **Extras + character:** velocity, aftertouch, unison, glide, Vintage, filter nonlinearity tuning, HQ 4x mode, CPU profiling.
-5. **UI:** (a) art pipeline: `layout.json`, Blender scripts, rendered @1x/@2x assets in the locked Direction A style (`art/style.json`, reference `direction-1.jpg`); (b) the full panel built from those assets, resizable, MIDI Learn visuals.
+5. **UI:** (a) art pipeline: `layout.json`, Blender scripts, rendered @1x/@2x assets (@1x only for now; DECISIONS.md 2026-11-30) in the locked Direction A style (`art/style.json`, reference `direction-1.jpg`); (b) the full panel built from those assets, resizable, MIDI Learn visuals.
 6. **Presets:** save/load, prev/next, 40 original factory patches, Dump state.
 7. **Optional:** SSM2040-style filter + envelope mode (Rev 1/2).
 

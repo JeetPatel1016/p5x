@@ -44,7 +44,7 @@ Everything printed on or placed over the panel lives in one file, used by **both
 | Black key | 2: up, down | 23 × 180 | 46 × 360 | `key_black.png` |
 | Debug / Settings windows | – | – | – | stay code-drawn (flat), no art |
 
-Output folder: `Resources/ui/1x/` and `Resources/ui/2x/`. Rendered PNGs are **committed** (CI doesn't run Blender). Budget: all UI assets together < 25 MB.
+Output folder: `Resources/ui/1x/` and `Resources/ui/2x/` (for now only `1x/` is rendered and committed; `2x/` comes with the user's final art, DECISIONS.md 2026-11-30). Rendered PNGs are **committed** (CI doesn't run Blender). Budget: all UI assets together < 25 MB.
 
 ## Blender setup
 - Blender 5.2 LTS, run headless: `blender -b -P art/scripts/render_all.py -- --scale 2 --out Resources/ui/2x`.
